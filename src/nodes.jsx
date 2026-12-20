@@ -31,7 +31,7 @@ export default function FlowNode({ id, data, selected }) {
 
   return (
     <div
-      className={`flow-node node-${kind} ${selected ? 'node-selected' : ''}`}
+      className={`flow-node node-${kind} ${selected ? 'node-selected' : ''} ${data.running ? 'node-running' : ''}`}
       style={{ '--node-bg': palette[0], '--node-fg': palette[1], '--node-accent': palette[2] }}
     >
       {kind !== 'start' && (
@@ -53,7 +53,9 @@ export default function FlowNode({ id, data, selected }) {
           {(kind === 'input' || kind === 'output') && (
             <small>{data.question || data.message || (kind === 'input' ? 'Ask a question' : 'Display a result')}</small>
           )}
+          {kind === 'input' && <small className="node-variable">Variable: {data.variable || 'value'}{data.runtimeValue !== undefined ? ` = ${String(data.runtimeValue)}` : ''}</small>}
           {kind === 'process' && <small>{data.expression || 'Add a formula'}</small>}
+          {kind === 'process' && data.runtimeValue !== undefined && <small className="node-variable">{data.runtimeValue}</small>}
         </div>
       )}
 
