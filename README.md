@@ -1,120 +1,202 @@
-# JB FlowCode
+# 🚀 JB FlowCode
 
-**Think visually. Build logically. Learn Python.**
+### Think Visually. Build Logically. Learn Python.
 
-JB FlowCode is a browser-based visual flowchart editor designed to help beginners understand programming logic before learning Python syntax.
+**JB FlowCode** is a browser-based visual flowchart editor designed to help beginners understand programming logic through visual programming.
 
-## Current version
+Create flowcharts using drag-and-drop blocks, connect logical steps, organize your ideas, and learn how programming works before moving into Python syntax.
 
-Version 1.0 is the visual editor foundation.
+🌐 **Live Demo:** [Open JB FlowCode](https://jbsoftboxweb.github.io/jb-flowcode/)
 
-Included:
-- Drag-and-drop flowchart blocks
-- Start, End, Input, Output, Process, If/Else, While and Repeat nodes
-- Click-to-connect mode and directional arrows
-- Editable block properties
-- Connection list and arrow deletion
-- Save/load in browser local storage
-- JSON project import/export
-- Full-flowchart PNG export
-- Canvas zoom, pan, fit view and minimap
-- Responsive layout
+---
 
-**Important:** The Preview button currently checks and displays the connected visual path. It does not execute Python yet. The Python code generator and Pyodide execution engine are planned for Stage 2.
+## ✨ Features
 
-## Run locally (developer only)
+JB FlowCode provides an interactive environment for designing and organizing programming logic.
 
-Install Node.js (LTS), then run:
+### 🎨 Visual Flowchart Editor
+
+- Drag-and-drop flowchart blocks.
+- Start and End nodes.
+- Input and Output nodes.
+- Process blocks.
+- If/Else decision blocks.
+- While and Repeat loops.
+- Click-to-connect mode.
+- Directional arrows between blocks.
+
+### ⚙️ Editing Tools
+
+- Editable block properties.
+- Connection list management.
+- Delete individual connections and arrows.
+- Canvas zoom and pan.
+- Fit-to-view functionality.
+- Interactive minimap.
+
+### 💾 Save & Export
+
+- Save and load projects using browser local storage.
+- Import and export projects as JSON.
+- Export complete flowcharts as PNG images.
+
+### 📱 Responsive Design
+
+- Responsive interface for different screen sizes.
+- Browser-based experience.
+- No installation required for website visitors.
+
+---
+
+## 🖥️ Preview
+
+Explore JB FlowCode and start creating your own programming flowcharts!
+
+🔗 [**Launch JB FlowCode**](https://jbsoftboxweb.github.io/jb-flowcode/)
+
+\<!-- Add project screenshots here -->
+
+\<!-- Example: ![JB FlowCode Preview]\(screenshots/preview\.png) -->
+
+---
+
+## 🛠️ Technology
+
+JB FlowCode uses modern web development tools to provide an interactive visual programming experience.
+
+- JavaScript
+- HTML5
+- CSS3
+- Vite
+- Node.js (development environment)
+
+---
+
+## 🚀 Run Locally
+
+Want to explore or contribute to the project?
+
+### Requirements
+
+- Node.js (LTS version)
+- npm
+
+### Installation
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/jbsoftboxweb/jb-flowcode.git
+```
+
+**2. Open the project directory**
+
+```bash
+cd jb-flowcode
+```
+
+**3. Install dependencies**
 
 ```bash
 npm install
+```
+
+**4. Start the development server**
+
+```bash
 npm run dev
 ```
 
-Open the local address printed by Vite.
+Open the local URL provided by Vite in your browser.
 
-Visitors to the deployed website do not need Node.js or any installation.
-
-## Build
+### Build for Production
 
 ```bash
 npm run build
 ```
 
-The production website is generated in the `dist` folder.
+The production-ready website will be generated inside the `dist` directory.
 
-## Deploy to GitHub Pages
+---
 
-1. Create a public GitHub repository named `jb-flowcode` under `jbsoftboxweb`.
-2. Upload the project files to the repository.
-3. In the repository, open **Settings → Pages**.
-4. Under Build and deployment, choose **GitHub Actions**.
-5. Add the workflow below as `.github/workflows/deploy.yml`.
-6. Commit and push. GitHub Actions will build and publish the website.
+## 🌐 Deployment
 
-### GitHub Actions workflow
+JB FlowCode is hosted using **GitHub Pages**.
 
-Create `.github/workflows/deploy.yml`:
+The project uses GitHub Actions to build and deploy the website automatically.
 
-```yaml
-name: Deploy JB FlowCode to GitHub Pages
+**Deployment URL:**
 
-on:
-  push:
-    branches: ["main"]
-  workflow_dispatch:
+[https://jbsoftboxweb.github.io/jb-flowcode/](https://jbsoftboxweb.github.io/jb-flowcode/)
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+---
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
+## 🗺️ Development Roadmap
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - name: Install dependencies
-        run: npm install
-      - name: Build
-        run: npm run build
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
+JB FlowCode is being developed in stages.
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
-```
+### Version 1.0 – Visual Editor Foundation
 
-## Repository URL
+- [x] Drag-and-drop flowchart editor
+- [x] Programming logic blocks
+- [x] Flowchart connections
+- [x] Save and load projects
+- [x] JSON import and export
+- [x] PNG export
+- [x] Canvas navigation tools
+- [x] Responsive layout
 
-`https://github.com/jbsoftboxweb/jb-flowcode`
+### Stage 2 – Python Integration (Planned)
 
-## Website URL
+- [ ] Python code generation from flowcharts
+- [ ] Pyodide-based Python execution
+- [ ] Interactive code preview
+- [ ] Improved programming workflow
 
-`https://jbsoftboxweb.github.io/jb-flowcode/`
+*Note: The current Preview button checks and displays the connected visual path. It does not execute Python code yet.*
 
-If you choose a different repository name, update `base` in `vite.config.js` to `/<repository-name>/`.
+---
 
-## Project data and privacy
+## 🔒 Privacy & Data
 
-Projects are saved in the visitor's own browser using local storage. Export a JSON file to back up or transfer a project. No account or server database is included in this version.
+Your projects are stored locally in your browser using local storage.
+
+- No account registration required.
+- No server database included in Version 1.0.
+- Export your projects as JSON files to back them up or transfer them.
+
+---
+
+## 👨‍💻 Developed By
+
+**JB Softbox**
+
+Creating useful digital tools and software projects.
+
+🌐 Website: [JB Softbox](https://jbsoftboxweb.github.io/)
+
+💻 GitHub: [@jbsoftboxweb](https://github.com/jbsoftboxweb)
+
+📸 Instagram: [@jbsoftbox](https://www.instagram.com/jbsoftbox/)
+
+---
+
+## ⭐ Support the Project
+
+If you find JB FlowCode useful:
+
+- ⭐ Star this repository.
+- 📢 Share it with other learners and developers.
+- 💡 Suggest improvements and new features.
+- 🤝 Contribute to the project.
+
+Your support helps JB Softbox grow!
+
+---
+
+\<p align="center">
+&#x20; \<b>JB FlowCode\</b>\<br>
+&#x20; Think Visually. Build Logically. Learn Python.
+&#x20; \<br>\<br>
+&#x20; Made with ❤️ by JB Softbox
+\</p>
