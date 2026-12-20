@@ -54,9 +54,12 @@ Explore JB FlowCode and start creating your own programming flowcharts!
 
 🔗 [**Launch JB FlowCode**](https://jbsoftboxweb.github.io/jb-flowcode/)
 
-\<!-- Add project screenshots here -->
+<img width="1920" height="879" alt="Screenshot 2026-12-20 181139" src="https://github.com/user-attachments/assets/7f70bfb1-5f36-4141-a404-65c0bd1b7950" />
+<img width="1920" height="877" alt="Screenshot 2026-12-20 165100" src="https://github.com/user-attachments/assets/53a1e175-8aee-4edf-beee-9332e3f8e8ad" />
+<img width="1920" height="878" alt="Screenshot 2026-12-20 165113" src="https://github.com/user-attachments/assets/7f53af71-3524-489c-a61e-21f091474bc8" />
+<img width="1920" height="879" alt="Screenshot 2026-12-20 171358" src="https://github.com/user-attachments/assets/f06ff4f4-c991-47a2-877d-da1d962ded9f" />
+<img width="1920" height="877" alt="Screenshot 2026-12-20 174528" src="https://github.com/user-attachments/assets/caf759b9-4d25-4d3c-96e6-c3d0eecc6014" />
 
-\<!-- Example: ![JB FlowCode Preview]\(screenshots/preview\.png) -->
 
 ---
 
