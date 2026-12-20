@@ -100,17 +100,17 @@ button{cursor:pointer}
 }
 .branch-labels span { position: absolute; white-space: nowrap; }
 .branch-labels .input-side {
-  top: -10px;
+  top: -23px;
   left: 50%;
   transform: translateX(-50%);
 }
 .branch-labels .true-side {
-  bottom: -10px;
+  bottom: -23px;
   left: 50%;
   transform: translateX(-50%);
 }
 .branch-labels .false-side {
-  right: -31px;
+  right: -45px;
   top: 50%;
   transform: translateY(-50%);
 }
