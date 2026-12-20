@@ -48,6 +48,10 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState('properties')
   const [mobilePanel, setMobilePanel] = useState('blocks')
   const [showCode, setShowCode] = useState(false)
+  const [pendingInput, setPendingInput] = useState(null)
+  const [inputAnswer, setInputAnswer] = useState('')
+  const [runtimeVariables, setRuntimeVariables] = useState({})
+  const executionRef = useRef(null)
   const fileInput = useRef(null)
   const reactFlowWrapper = useRef(null)
   const { screenToFlowPosition, fitView, getNodes, getEdges } = useReactFlow()
@@ -225,9 +229,9 @@ function AppContent() {
     }
   }
 
-  const runPreview = () => {
+  const runPreview = async () => {
     if (!nodes.length) {
-      setLogs([{ type: 'warning', text: 'Add some blocks before running a preview.' }])
+      setLogs([{ type: 'warning', text: 'Add some blocks before running.' }])
       return
     }
     const start = nodes.find(n => n.data.kind === 'start')
@@ -235,34 +239,120 @@ function AppContent() {
       setLogs([{ type: 'error', text: 'No Start block found. Add a Start block first.' }])
       return
     }
-    const visited = []
-    const seen = new Set()
-    let current = start.id
-    let steps = 0
-    while (current && steps < 200) {
-      if (seen.has(current)) {
-        visited.push('Loop detected (execution engine is coming in Stage 2)')
-        break
-      }
-      seen.add(current)
-      const node = nodes.find(n => n.id === current)
-      if (!node) break
-      visited.push(node.data.label || node.data.kind)
-      if (node.data.kind === 'end') break
-      const outgoing = edges.filter(e => e.source === current)
-      if (!outgoing.length) break
-      let next = outgoing[0]
-      if (['decision', 'while', 'repeat'].includes(node.data.kind)) {
-        next = outgoing.find(e => e.sourceHandle === 'true') || outgoing[0]
-      }
-      current = next.target
-      steps++
+    const vars = {}
+    setRuntimeVariables({})
+    setPendingInput(null)
+    setInputAnswer('')
+    setLogs([{ type: 'info', text: '▶ Program started.' }])
+    executionRef.current = {
+      current: start.id, vars, steps: 0, loopCounts: {}, nodes, edges
     }
-    setLogs([
-      { type: 'info', text: 'VISUAL PREVIEW — this checks the connected path, not Python execution.' },
-      ...visited.map((item, i) => ({ type: 'success', text: `${i + 1}. ${item}` })),
-      { type: 'muted', text: 'Real input, calculations, conditions and Python execution will be added in Stage 2.' }
-    ])
+    await continueExecution()
+  }
+
+  const continueExecution = async () => {
+    const run = executionRef.current
+    if (!run) return
+    const findNext = (nodeId, handle) => run.edges.find(e => e.source === nodeId && (handle ? e.sourceHandle === handle : true))
+    const nodeById = id => run.nodes.find(n => n.id === id)
+    try {
+      while (run.current && run.steps++ < 1000) {
+        const node = nodeById(run.current)
+        if (!node) throw new Error('A connected block could not be found.')
+        const d = node.data
+        setNodes(nds => nds.map(n => n.id === node.id ? { ...n, data: { ...n.data, running: true } } : n))
+        if (d.kind === 'end') {
+          setLogs(old => [...old, { type: 'success', text: '■ Program finished.' }])
+          executionRef.current = null
+          setNodes(nds => nds.map(n => ({ ...n, data: { ...n.data, running: false } })))
+          return
+        }
+        if (d.kind === 'input') {
+          const variable = (d.variable || 'value').trim()
+          if (!/^[A-Za-z_]\w*$/.test(variable)) throw new Error(`Invalid variable name "${variable}". Use letters, numbers and underscores; do not start with a number.`)
+          setPendingInput({ nodeId: node.id, question: d.question || 'Enter a value', variable, dataType: d.dataType || 'text' })
+          setInputAnswer('')
+          setLogs(old => [...old, { type: 'info', text: `⌨ ${d.question || 'Enter a value'} (${variable})` }])
+          return
+        }
+        if (d.kind === 'process') {
+          const lines = (d.expression || '').split('\n').map(x => x.trim()).filter(Boolean)
+          for (const line of lines) {
+            const assignment = line.match(/^([A-Za-z_]\w*)\s*=\s*(?!=)(.+)$/)
+            if (!assignment) throw new Error(`Unsupported process instruction: ${line}. Use variable = expression.`)
+            const [, name, expression] = assignment
+            run.vars[name] = evaluateFlowExpression(expression, run.vars)
+          }
+          setRuntimeVariables({ ...run.vars })
+          setNodes(nds => nds.map(n => n.id === node.id ? { ...n, data: { ...n.data, runtimeValue: Object.entries(run.vars).slice(-1).map(([k,v]) => `${k} = ${String(v)}`).join(', ') } } : n))
+          setLogs(old => [...old, { type: 'success', text: `▣ ${lines.length ? lines.join('; ') : 'Process completed'}` }])
+        }
+        if (d.kind === 'output') {
+          const message = interpolateFlowText(d.message || '', run.vars)
+          setLogs(old => [...old, { type: 'success', text: `▤ ${message}` }])
+        }
+        if (d.kind === 'decision') {
+          const condition = Boolean(evaluateFlowExpression(d.condition || 'False', run.vars))
+          setLogs(old => [...old, { type: 'info', text: `◇ IF ${d.condition}: ${condition ? 'TRUE' : 'FALSE'}` }])
+          const next = findNext(node.id, condition ? 'true' : 'false') || findNext(node.id, 'next')
+          run.current = next?.target || null
+          continue
+        }
+        if (d.kind === 'while') {
+          const condition = Boolean(evaluateFlowExpression(d.condition || 'False', run.vars))
+          const next = findNext(node.id, condition ? 'true' : 'false') || findNext(node.id, 'next')
+          run.current = next?.target || null
+          continue
+        }
+        if (d.kind === 'repeat') {
+          const count = Math.max(0, Math.min(1000, Number(d.count) || 0))
+          const iteration = run.loopCounts[node.id] || 0
+          const repeatAgain = iteration < count
+          run.loopCounts[node.id] = repeatAgain ? iteration + 1 : 0
+          const next = findNext(node.id, repeatAgain ? 'true' : 'false') || findNext(node.id, 'next')
+          run.current = next?.target || null
+          continue
+        }
+        if (d.kind === 'start') setLogs(old => [...old, { type: 'success', text: '▶ Start' }])
+        const next = findNext(node.id, 'next') || findNext(node.id)
+        run.current = next?.target || null
+      }
+      if (run.steps >= 1000) throw new Error('Execution stopped after 1,000 steps to prevent an endless loop.')
+      if (!run.current) {
+        setLogs(old => [...old, { type: 'warning', text: 'Program stopped: no next connected block was found.' }])
+        executionRef.current = null
+        setNodes(nds => nds.map(n => ({ ...n, data: { ...n.data, running: false } })))
+      }
+    } catch (error) {
+      setLogs(old => [...old, { type: 'error', text: `Runtime error: ${error.message}` }])
+      executionRef.current = null
+      setPendingInput(null)
+      setNodes(nds => nds.map(n => ({ ...n, data: { ...n.data, running: false } })))
+    }
+  }
+
+  const submitRuntimeInput = async event => {
+    event.preventDefault()
+    const run = executionRef.current
+    if (!run || !pendingInput) return
+    let value = inputAnswer
+    if (pendingInput.dataType === 'int') {
+      value = Number.parseInt(inputAnswer, 10)
+      if (!Number.isFinite(value)) { setLogs(old => [...old, { type: 'error', text: 'Please enter a valid whole number.' }]); return }
+    } else if (pendingInput.dataType === 'float') {
+      value = Number(inputAnswer)
+      if (!Number.isFinite(value)) { setLogs(old => [...old, { type: 'error', text: 'Please enter a valid number.' }]); return }
+    }
+    run.vars[pendingInput.variable] = value
+    setRuntimeVariables({ ...run.vars })
+    setNodes(nds => nds.map(n => n.id === pendingInput.nodeId ? { ...n, data: { ...n.data, runtimeValue: value } } : n))
+    setLogs(old => [...old, { type: 'success', text: `${pendingInput.variable} = ${JSON.stringify(value)}` }])
+    const currentNode = run.nodes.find(n => n.id === pendingInput.nodeId)
+    const next = run.edges.find(e => e.source === currentNode.id && (e.sourceHandle === 'next' || !e.sourceHandle))
+    run.current = next?.target || null
+    setPendingInput(null)
+    setInputAnswer('')
+    await continueExecution()
   }
 
   const clearWorkspace = () => {
@@ -274,7 +364,7 @@ function AppContent() {
   }
 
   const codePreview = useMemo(() => {
-    const lines = ['# Python preview — generated in Stage 2', '# Your flowchart blocks will be converted into Python here.', '']
+    const lines = ['# Python-style code preview generated from your blocks', '']
     nodes.forEach(n => {
       const d = n.data
       if (d.kind === 'start') lines.push('# START')
@@ -389,7 +479,7 @@ function AppContent() {
               </div>
             )}
           </div>
-          {showCode && <div className="code-preview"><div className="code-head"><span><Code2 size={14}/> Python code preview</span><small>Draft preview · Stage 2 will generate executable code</small></div><pre>{codePreview}</pre></div>}
+          {showCode && <div className="code-preview"><div className="code-head"><span><Code2 size={14}/> Python code preview</span><small>Python-style preview · supported instructions execute in the browser</small></div><pre>{codePreview}</pre></div>}
         </section>
 
         <aside className={`right-panel ${mobilePanel === 'properties' ? 'mobile-visible' : ''}`}>
@@ -408,7 +498,13 @@ function AppContent() {
                   <textarea className="text-field" rows="3" value={selectedNode.data.question || ''} onChange={e => updateSelected('question', e.target.value)}/>
                   <label className="field-label">Save answer in variable</label>
                   <input className="text-field" value={selectedNode.data.variable || ''} onChange={e => updateSelected('variable', e.target.value)}/>
-                  <p className="field-hint">Example: name, age, score</p>
+                  <label className="field-label">Answer type</label>
+                  <select className="text-field" value={selectedNode.data.dataType || 'text'} onChange={e => updateSelected('dataType', e.target.value)}>
+                    <option value="text">Text (string)</option>
+                    <option value="int">Whole number (int)</option>
+                    <option value="float">Decimal number (float)</option>
+                  </select>
+                  <p className="field-hint">Example: name, age, score. The variable stores the answer while the program runs.</p>
                 </>}
                 {selectedNode.data.kind === 'output' && <>
                   <label className="field-label">Message / value to display</label>
@@ -453,6 +549,14 @@ function AppContent() {
         <div className="console-heading"><div><Square size={14}/><strong>Output console</strong><span className="console-beta">PREVIEW</span></div><button onClick={() => setLogs([{type:'muted',text:'Console cleared.'}])}><RotateCcw size={14}/> Clear</button></div>
         <div className="console-body">
           {logs.map((log, i) => <div className={`console-line ${log.type}`} key={i}><span className="console-prompt">{log.type === 'error' ? '×' : log.type === 'success' ? '✓' : '›'}</span>{log.text}</div>)}
+          {pendingInput && <form className="runtime-input-form" onSubmit={submitRuntimeInput}>
+            <label>{pendingInput.question} <small>({pendingInput.variable})</small></label>
+            <div className="runtime-input-row">
+              <input autoFocus value={inputAnswer} onChange={e => setInputAnswer(e.target.value)} placeholder="Type your answer..." />
+              <button type="submit">Submit answer</button>
+            </div>
+          </form>}
+          {Object.keys(runtimeVariables).length > 0 && <div className="runtime-vars"><strong>Variables</strong>{Object.entries(runtimeVariables).map(([key, value]) => <span key={key}>{key} = {JSON.stringify(value)}</span>)}</div>}
         </div>
       </section>
       <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 1.0 · VISUAL EDITOR</span></footer>
@@ -464,6 +568,35 @@ function AppContent() {
       </nav>
     </div>
   )
+}
+
+
+function evaluateFlowExpression(expression, variables) {
+  const source = String(expression).trim()
+  if (!source) return null
+  const safeNames = Object.keys(variables)
+  let js = source
+    .replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null')
+    .replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\b/g, '!')
+    .replace(/\bint\s*\(/g, 'Number.parseInt(')
+    .replace(/\bfloat\s*\(/g, 'Number(')
+    .replace(/\bstr\s*\(/g, 'String(')
+    .replace(/\blen\s*\(/g, 'flowLen(')
+    .replace(/\b(\d+)\s*\/\s*(\d+)\b/g, '($1 / $2)')
+  const names = [...safeNames, 'flowLen']
+  const values = [...safeNames.map(k => variables[k]), value => value == null ? 0 : value.length]
+  try {
+    return Function(...names, `"use strict"; return (${js});`)(...values)
+  } catch (error) {
+    throw new Error(`Could not evaluate "${source}". Check variable names and Python-style expression syntax. ${error.message}`)
+  }
+}
+
+function interpolateFlowText(template, variables) {
+  return String(template).replace(/\{([A-Za-z_]\w*)\}|\b([A-Za-z_]\w*)\b/g, (match, braced, plain) => {
+    const key = braced || plain
+    return Object.prototype.hasOwnProperty.call(variables, key) ? String(variables[key]) : match
+  })
 }
 
 function downloadBlob(blob, filename) {
