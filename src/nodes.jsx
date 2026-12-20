@@ -1,0 +1,72 @@
+import React from 'react'
+import { Handle, Position } from '@xyflow/react'
+
+const colors = {
+  start: ['#dcfce7', '#166534', '#22c55e'],
+  end: ['#fee2e2', '#991b1b', '#ef4444'],
+  input: ['#dbeafe', '#1e40af', '#3b82f6'],
+  output: ['#cffafe', '#155e75', '#06b6d4'],
+  process: ['#ede9fe', '#5b21b6', '#8b5cf6'],
+  decision: ['#ffedd5', '#9a3412', '#f97316'],
+  while: ['#fef3c7', '#92400e', '#f59e0b'],
+  repeat: ['#fce7f3', '#9d174d', '#ec4899']
+}
+
+const names = {
+  start: 'START',
+  end: 'END',
+  input: 'INPUT',
+  output: 'OUTPUT',
+  process: 'PROCESS',
+  decision: 'IF / ELSE',
+  while: 'WHILE',
+  repeat: 'REPEAT'
+}
+
+export default function FlowNode({ id, data, selected }) {
+  const kind = data.kind || 'process'
+  const palette = colors[kind] || colors.process
+  const isTerminator = kind === 'start' || kind === 'end'
+  const isDecision = kind === 'decision' || kind === 'while' || kind === 'repeat'
+
+  return (
+    <div
+      className={`flow-node node-${kind} ${selected ? 'node-selected' : ''}`}
+      style={{ '--node-bg': palette[0], '--node-fg': palette[1], '--node-accent': palette[2] }}
+    >
+      {kind !== 'start' && (
+        <Handle type="target" position={Position.Top} id="in" className="node-handle target-handle" />
+      )}
+
+      {isDecision ? (
+        <div className="diamond-shell">
+          <div className="diamond-content">
+            <span className="node-kind">{names[kind]}</span>
+            <strong>{data.label || names[kind]}</strong>
+            <small>{data.condition || 'Set a condition'}</small>
+          </div>
+        </div>
+      ) : (
+        <div className={`node-shape ${isTerminator ? 'terminator' : ''}`}>
+          <span className="node-kind">{names[kind]}</span>
+          <strong>{data.label || names[kind]}</strong>
+          {(kind === 'input' || kind === 'output') && (
+            <small>{data.question || data.message || (kind === 'input' ? 'Ask a question' : 'Display a result')}</small>
+          )}
+          {kind === 'process' && <small>{data.expression || 'Add a formula'}</small>}
+        </div>
+      )}
+
+      {kind !== 'end' && (
+        <Handle type="source" position={Position.Bottom} id="next" className="node-handle source-handle" />
+      )}
+      {isDecision && (
+        <>
+          <Handle type="source" position={Position.Left} id="true" className="node-handle branch-handle true-handle" />
+          <Handle type="source" position={Position.Right} id="false" className="node-handle branch-handle false-handle" />
+        </>
+      )}
+      {isDecision && <div className="branch-labels"><span>TRUE</span><span>FALSE</span></div>}
+    </div>
+  )
+}

@@ -1,0 +1,480 @@
+import React, { useCallback, useMemo, useRef, useState } from 'react'
+import {
+  ReactFlow, Background, Controls, MiniMap, addEdge, useEdgesState,
+  useNodesState, useReactFlow, MarkerType, getNodesBounds, getViewportForBounds
+} from '@xyflow/react'
+import { toPng } from 'html-to-image'
+import {
+  Play, Square, RotateCcw, Download, Upload, Image, Plus, MousePointer2,
+  Link2, Trash2, Save, FolderOpen, Code2, PanelLeftClose, PanelRightClose,
+  Workflow, ChevronDown, Info, CheckCircle2, AlertCircle, Menu, X
+} from 'lucide-react'
+import FlowNode from './nodes.jsx'
+
+const nodeTypes = { flowNode: FlowNode }
+
+const blockTypes = [
+  { kind: 'start', label: 'Start', description: 'Beginning of your program', icon: '▶', group: 'Flow' },
+  { kind: 'end', label: 'End', description: 'Finish your program', icon: '■', group: 'Flow' },
+  { kind: 'input', label: 'Input', description: 'Ask the user for information', icon: '⌨', group: 'Data' },
+  { kind: 'output', label: 'Output', description: 'Display a message or value', icon: '▤', group: 'Data' },
+  { kind: 'process', label: 'Process', description: 'Calculate or change a variable', icon: '▣', group: 'Logic' },
+  { kind: 'decision', label: 'If / Else', description: 'Choose a path using a condition', icon: '◇', group: 'Logic' },
+  { kind: 'while', label: 'While Loop', description: 'Repeat while a condition is true', icon: '↻', group: 'Loops' },
+  { kind: 'repeat', label: 'Repeat', description: 'Repeat a fixed number of times', icon: '⟳', group: 'Loops' }
+]
+
+const defaults = {
+  start: { label: 'Start' },
+  end: { label: 'End' },
+  input: { label: 'Get input', question: 'What is your name?', variable: 'name' },
+  output: { label: 'Show output', message: 'Hello, name!' },
+  process: { label: 'Calculate', expression: 'total = 10 + 5' },
+  decision: { label: 'Check condition', condition: 'age >= 18' },
+  while: { label: 'While condition', condition: 'count < 5' },
+  repeat: { label: 'Repeat 5 times', count: '5' }
+}
+
+let idCounter = 1
+const makeId = () => `block_${Date.now()}_${idCounter++}`
+
+function AppContent() {
+  const [nodes, setNodes, onNodesChange] = useNodesState([])
+  const [edges, setEdges, onEdgesChange] = useEdgesState([])
+  const [selectedId, setSelectedId] = useState(null)
+  const [connectMode, setConnectMode] = useState(false)
+  const [connectSource, setConnectSource] = useState(null)
+  const [logs, setLogs] = useState([{ type: 'muted', text: 'Welcome to JB FlowCode. Add blocks to begin building.' }])
+  const [activeTab, setActiveTab] = useState('properties')
+  const [mobilePanel, setMobilePanel] = useState('blocks')
+  const [showCode, setShowCode] = useState(false)
+  const fileInput = useRef(null)
+  const reactFlowWrapper = useRef(null)
+  const { screenToFlowPosition, fitView, getNodes, getEdges } = useReactFlow()
+
+  const selectedNode = nodes.find(n => n.id === selectedId)
+
+  const addBlock = useCallback((kind, position) => {
+    const id = makeId()
+    const data = { kind, ...defaults[kind] }
+    setNodes(nds => [...nds, {
+      id, type: 'flowNode', position: position || { x: 160 + (nds.length % 3) * 55, y: 100 + nds.length * 35 },
+      data
+    }])
+    setSelectedId(id)
+    setActiveTab('properties')
+    return id
+  }, [setNodes])
+
+  const onConnect = useCallback((params) => {
+    setEdges(eds => addEdge({
+      ...params,
+      type: 'smoothstep',
+      animated: true,
+      markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
+      style: { stroke: '#64748b', strokeWidth: 2 }
+    }, eds))
+  }, [setEdges])
+
+  const connectSelectedNodes = useCallback((sourceId, targetId) => {
+    if (!sourceId || !targetId || sourceId === targetId) return
+    const sourceNode = nodes.find(n => n.id === sourceId)
+    const outgoing = edges.filter(e => e.source === sourceId)
+    let sourceHandle = 'next'
+    let label
+    if (['decision', 'while', 'repeat'].includes(sourceNode?.data.kind)) {
+      const used = outgoing.map(e => e.sourceHandle)
+      sourceHandle = !used.includes('true') ? 'true' : !used.includes('false') ? 'false' : 'next'
+      label = sourceHandle === 'true' ? 'TRUE' : sourceHandle === 'false' ? 'FALSE' : undefined
+    }
+    const edge = {
+      id: `e_${sourceId}_${targetId}_${Date.now()}`,
+      source: sourceId, target: targetId, sourceHandle,
+      targetHandle: 'in', type: 'smoothstep', animated: true,
+      label,
+      labelStyle: { fill: '#475569', fontWeight: 700, fontSize: 10 },
+      labelBgStyle: { fill: '#ffffff', fillOpacity: 0.9 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
+      style: { stroke: '#64748b', strokeWidth: 2 }
+    }
+    setEdges(eds => [...eds, edge])
+  }, [nodes, edges, setEdges])
+
+  const onNodeClick = useCallback((event, node) => {
+    setSelectedId(node.id)
+    if (connectMode) {
+      if (!connectSource) {
+        setConnectSource(node.id)
+        setLogs([{ type: 'info', text: `Source selected: ${node.data.label}. Now select a destination block.` }])
+      } else {
+        connectSelectedNodes(connectSource, node.id)
+        setLogs([{ type: 'success', text: `Connection created: ${nodes.find(n => n.id === connectSource)?.data.label} → ${node.data.label}` }])
+        setConnectSource(null)
+        setConnectMode(false)
+      }
+    }
+  }, [connectMode, connectSource, connectSelectedNodes, nodes])
+
+  const onDragStart = (event, kind) => {
+    event.dataTransfer.setData('application/jb-flowcode', kind)
+    event.dataTransfer.effectAllowed = 'move'
+  }
+
+  const onDragOver = useCallback(event => {
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+  }, [])
+
+  const onDrop = useCallback(event => {
+    event.preventDefault()
+    const kind = event.dataTransfer.getData('application/jb-flowcode')
+    if (!kind) return
+    const position = screenToFlowPosition({ x: event.clientX, y: event.clientY })
+    addBlock(kind, position)
+  }, [screenToFlowPosition, addBlock])
+
+  const updateSelected = (key, value) => {
+    setNodes(nds => nds.map(n => n.id === selectedId ? { ...n, data: { ...n.data, [key]: value } } : n))
+  }
+
+  const deleteSelected = () => {
+    if (!selectedId) return
+    setNodes(nds => nds.filter(n => n.id !== selectedId))
+    setEdges(eds => eds.filter(e => e.source !== selectedId && e.target !== selectedId))
+    setSelectedId(null)
+  }
+
+  const saveProject = () => {
+    const project = { app: 'JB FlowCode', version: 1, nodes, edges }
+    localStorage.setItem('jb-flowcode-project', JSON.stringify(project))
+    setLogs([{ type: 'success', text: 'Project saved in this browser.' }])
+  }
+
+  const loadProject = () => {
+    const saved = localStorage.getItem('jb-flowcode-project')
+    if (!saved) {
+      setLogs([{ type: 'warning', text: 'No saved project was found in this browser.' }])
+      return
+    }
+    try {
+      const project = JSON.parse(saved)
+      setNodes(project.nodes || [])
+      setEdges(project.edges || [])
+      setSelectedId(null)
+      setLogs([{ type: 'success', text: 'Project loaded successfully.' }])
+      setTimeout(() => fitView({ padding: 0.2 }), 50)
+    } catch {
+      setLogs([{ type: 'error', text: 'The saved project could not be opened.' }])
+    }
+  }
+
+  const exportProject = () => {
+    const project = { app: 'JB FlowCode', version: 1, nodes, edges }
+    downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }), 'jb-flowcode-project.json')
+  }
+
+  const importProject = async event => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      const project = JSON.parse(await file.text())
+      if (!Array.isArray(project.nodes) || !Array.isArray(project.edges)) throw new Error('Invalid project')
+      setNodes(project.nodes)
+      setEdges(project.edges)
+      setSelectedId(null)
+      setLogs([{ type: 'success', text: 'Project imported successfully.' }])
+      setTimeout(() => fitView({ padding: 0.2 }), 50)
+    } catch {
+      setLogs([{ type: 'error', text: 'Invalid JB FlowCode project file.' }])
+    }
+    event.target.value = ''
+  }
+
+  const exportImage = async () => {
+    if (!nodes.length) {
+      setLogs([{ type: 'warning', text: 'Add at least one block before exporting.' }])
+      return
+    }
+    try {
+      const bounds = getNodesBounds(nodes)
+      const padding = 90
+      const width = Math.max(500, Math.ceil(bounds.width + padding * 2))
+      const height = Math.max(350, Math.ceil(bounds.height + padding * 2))
+      const transform = getViewportForBounds(
+        { x: bounds.x - padding, y: bounds.y - padding, width, height },
+        width, height, 0.5, 2, 0.08
+      )
+      const viewport = document.querySelector('.react-flow__viewport')
+      const dataUrl = await toPng(viewport, {
+        backgroundColor: '#f8fafc',
+        width, height,
+        pixelRatio: 2,
+        style: {
+          width: `${width}px`,
+          height: `${height}px`,
+          transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.zoom})`
+        }
+      })
+      const link = document.createElement('a')
+      link.download = 'jb-flowcode-flowchart.png'
+      link.href = dataUrl
+      link.click()
+      setLogs([{ type: 'success', text: 'Full flowchart PNG exported.' }])
+    } catch (error) {
+      setLogs([{ type: 'error', text: 'Image export failed. Please try again.' }])
+    }
+  }
+
+  const runPreview = () => {
+    if (!nodes.length) {
+      setLogs([{ type: 'warning', text: 'Add some blocks before running a preview.' }])
+      return
+    }
+    const start = nodes.find(n => n.data.kind === 'start')
+    if (!start) {
+      setLogs([{ type: 'error', text: 'No Start block found. Add a Start block first.' }])
+      return
+    }
+    const visited = []
+    const seen = new Set()
+    let current = start.id
+    let steps = 0
+    while (current && steps < 200) {
+      if (seen.has(current)) {
+        visited.push('Loop detected (execution engine is coming in Stage 2)')
+        break
+      }
+      seen.add(current)
+      const node = nodes.find(n => n.id === current)
+      if (!node) break
+      visited.push(node.data.label || node.data.kind)
+      if (node.data.kind === 'end') break
+      const outgoing = edges.filter(e => e.source === current)
+      if (!outgoing.length) break
+      let next = outgoing[0]
+      if (['decision', 'while', 'repeat'].includes(node.data.kind)) {
+        next = outgoing.find(e => e.sourceHandle === 'true') || outgoing[0]
+      }
+      current = next.target
+      steps++
+    }
+    setLogs([
+      { type: 'info', text: 'VISUAL PREVIEW — this checks the connected path, not Python execution.' },
+      ...visited.map((item, i) => ({ type: 'success', text: `${i + 1}. ${item}` })),
+      { type: 'muted', text: 'Real input, calculations, conditions and Python execution will be added in Stage 2.' }
+    ])
+  }
+
+  const clearWorkspace = () => {
+    if (!window.confirm('Clear all blocks and connections?')) return
+    setNodes([])
+    setEdges([])
+    setSelectedId(null)
+    setLogs([{ type: 'muted', text: 'Workspace cleared. Start building a new flowchart.' }])
+  }
+
+  const codePreview = useMemo(() => {
+    const lines = ['# Python preview — generated in Stage 2', '# Your flowchart blocks will be converted into Python here.', '']
+    nodes.forEach(n => {
+      const d = n.data
+      if (d.kind === 'start') lines.push('# START')
+      if (d.kind === 'end') lines.push('# END')
+      if (d.kind === 'input') lines.push(`${d.variable || 'value'} = input("${d.question || 'Enter a value'}")`)
+      if (d.kind === 'process') lines.push(d.expression || '# Add a calculation')
+      if (d.kind === 'output') lines.push(`print("${d.message || 'Output'}")`)
+      if (d.kind === 'decision') lines.push(`if ${d.condition || 'condition'}:`)
+      if (d.kind === 'while') lines.push(`while ${d.condition || 'condition'}:`)
+      if (d.kind === 'repeat') lines.push(`for _ in range(${d.count || 5}):`)
+    })
+    return lines.join('\n')
+  }, [nodes])
+
+  const grouped = ['Flow', 'Data', 'Logic', 'Loops']
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark"><Workflow size={23} /></div>
+          <div><strong>JB FlowCode</strong><span>Visual Programming Studio</span></div>
+        </div>
+        <div className="top-actions">
+          <button className="tool-button" onClick={saveProject} title="Save in this browser"><Save size={16}/> <span>Save</span></button>
+          <button className="tool-button" onClick={loadProject} title="Load saved project"><FolderOpen size={16}/> <span>Load</span></button>
+          <button className="tool-button" onClick={exportProject} title="Export project JSON"><Download size={16}/> <span>Export</span></button>
+          <button className="tool-button" onClick={() => fileInput.current?.click()} title="Import project JSON"><Upload size={16}/> <span>Import</span></button>
+          <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={importProject}/>
+          <button className="primary-button" onClick={runPreview}><Play size={16} fill="currentColor"/> Preview</button>
+        </div>
+      </header>
+
+      <div className="subbar">
+        <div className="breadcrumb"><span>My workspace</span><span className="crumb-sep">/</span><strong>Untitled flowchart</strong><span className="saved-dot"/> </div>
+        <div className="sub-actions">
+          <button className={`sub-button ${connectMode ? 'active' : ''}`} onClick={() => { setConnectMode(v => !v); setConnectSource(null) }}>
+            <Link2 size={15}/> {connectMode ? 'Cancel connection' : 'Connect blocks'}
+          </button>
+          <button className="sub-button" onClick={exportImage}><Image size={15}/> Export PNG</button>
+          <button className="sub-button" onClick={() => fitView({ padding: 0.2 })}><MousePointer2 size={15}/> Fit view</button>
+          <button className="sub-button danger-text" onClick={clearWorkspace}><Trash2 size={15}/> Clear</button>
+        </div>
+      </div>
+
+      {connectMode && <div className="connect-banner"><Link2 size={16}/> {connectSource ? 'Now click the destination block.' : 'Click the source block first, then click the destination block.'} <button onClick={() => {setConnectMode(false);setConnectSource(null)}}><X size={14}/></button></div>}
+
+      <main className="workspace-layout">
+        <aside className={`left-panel ${mobilePanel === 'blocks' ? 'mobile-visible' : ''}`}>
+          <div className="panel-heading"><div><span className="eyebrow">BUILD</span><h2>Blocks</h2></div><span className="count-pill">{blockTypes.length}</span></div>
+          <p className="panel-help">Drag a block onto the canvas, or click to add it.</p>
+          {grouped.map(group => (
+            <section className="block-group" key={group}>
+              <h3>{group}</h3>
+              <div className="block-list">
+                {blockTypes.filter(b => b.group === group).map(block => (
+                  <button
+                    key={block.kind}
+                    className={`block-item block-${block.kind}`}
+                    draggable
+                    onDragStart={e => onDragStart(e, block.kind)}
+                    onClick={() => addBlock(block.kind)}
+                  >
+                    <span className="block-icon">{block.icon}</span>
+                    <span className="block-copy"><strong>{block.label}</strong><small>{block.description}</small></span>
+                    <Plus size={15} className="block-plus"/>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+          <div className="sidebar-tip"><Info size={15}/><span>Tip: Select <b>Connect blocks</b>, then click two blocks to create an arrow.</span></div>
+        </aside>
+
+        <section className="canvas-area" ref={reactFlowWrapper}>
+          <div className="canvas-topline">
+            <div><span className="canvas-title">Flowchart workspace</span><span className="canvas-subtitle">{nodes.length} blocks · {edges.length} connections</span></div>
+            <div className="canvas-tools"><span className="canvas-status"><span/> Ready</span><button onClick={() => setShowCode(v => !v)}><Code2 size={15}/>{showCode ? 'Hide code' : 'Code preview'}</button></div>
+          </div>
+          <div className="flow-canvas" onDrop={onDrop} onDragOver={onDragOver}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              onNodeClick={onNodeClick}
+              onPaneClick={() => { if (!connectMode) setSelectedId(null) }}
+              nodeTypes={nodeTypes}
+              fitView
+              fitViewOptions={{ padding: 0.2 }}
+              deleteKeyCode={['Backspace', 'Delete']}
+              proOptions={{ hideAttribution: true }}
+              defaultEdgeOptions={{ type: 'smoothstep', animated: true, markerEnd: { type: MarkerType.ArrowClosed } }}
+            >
+              <Background color="#dbe3ee" gap={22} size={1}/>
+              <Controls position="bottom-left"/>
+              <MiniMap position="bottom-right" nodeColor={n => ({
+                start:'#22c55e',end:'#ef4444',input:'#3b82f6',output:'#06b6d4',process:'#8b5cf6',decision:'#f97316',while:'#f59e0b',repeat:'#ec4899'
+              }[n.data.kind] || '#94a3b8')} maskColor="rgba(15,23,42,.08)"/>
+            </ReactFlow>
+            {nodes.length === 0 && (
+              <div className="empty-state">
+                <div className="empty-icon"><Workflow size={34}/></div>
+                <h2>Your flowchart starts here</h2>
+                <p>Drag your first block from the left panel or choose a starter block below.</p>
+                <div className="empty-actions">
+                  <button onClick={() => addBlock('start')} className="starter start-starter">＋ Start</button>
+                  <button onClick={() => addBlock('input')} className="starter input-starter">＋ Input</button>
+                  <button onClick={() => addBlock('process')} className="starter process-starter">＋ Process</button>
+                </div>
+              </div>
+            )}
+          </div>
+          {showCode && <div className="code-preview"><div className="code-head"><span><Code2 size={14}/> Python code preview</span><small>Draft preview · Stage 2 will generate executable code</small></div><pre>{codePreview}</pre></div>}
+        </section>
+
+        <aside className={`right-panel ${mobilePanel === 'properties' ? 'mobile-visible' : ''}`}>
+          <div className="inspector-tabs">
+            <button className={activeTab === 'properties' ? 'selected' : ''} onClick={() => setActiveTab('properties')}>Properties</button>
+            <button className={activeTab === 'arrows' ? 'selected' : ''} onClick={() => setActiveTab('arrows')}>Arrows <span>{edges.length}</span></button>
+          </div>
+          {activeTab === 'properties' ? (
+            selectedNode ? (
+              <div className="inspector-content">
+                <div className="selected-block-head"><span className={`selected-type type-${selectedNode.data.kind}`}>{selectedNode.data.kind.toUpperCase()}</span><h2>Block settings</h2><p>Change the content and behaviour of this block.</p></div>
+                <label className="field-label">Block name</label>
+                <input className="text-field" value={selectedNode.data.label || ''} onChange={e => updateSelected('label', e.target.value)} />
+                {selectedNode.data.kind === 'input' && <>
+                  <label className="field-label">Question to ask</label>
+                  <textarea className="text-field" rows="3" value={selectedNode.data.question || ''} onChange={e => updateSelected('question', e.target.value)}/>
+                  <label className="field-label">Save answer in variable</label>
+                  <input className="text-field" value={selectedNode.data.variable || ''} onChange={e => updateSelected('variable', e.target.value)}/>
+                  <p className="field-hint">Example: name, age, score</p>
+                </>}
+                {selectedNode.data.kind === 'output' && <>
+                  <label className="field-label">Message / value to display</label>
+                  <textarea className="text-field" rows="3" value={selectedNode.data.message || ''} onChange={e => updateSelected('message', e.target.value)}/>
+                  <p className="field-hint">You can refer to variables, for example: Hello, name!</p>
+                </>}
+                {selectedNode.data.kind === 'process' && <>
+                  <label className="field-label">Formula / instruction</label>
+                  <textarea className="text-field code-field" rows="4" value={selectedNode.data.expression || ''} onChange={e => updateSelected('expression', e.target.value)}/>
+                  <p className="field-hint">Example: total = price * quantity</p>
+                </>}
+                {['decision', 'while'].includes(selectedNode.data.kind) && <>
+                  <label className="field-label">Condition</label>
+                  <input className="text-field code-field" value={selectedNode.data.condition || ''} onChange={e => updateSelected('condition', e.target.value)}/>
+                  <p className="field-hint">Example: age &gt;= 18</p>
+                </>}
+                {selectedNode.data.kind === 'repeat' && <>
+                  <label className="field-label">Number of repetitions</label>
+                  <input className="text-field" type="number" min="1" max="1000" value={selectedNode.data.count || '5'} onChange={e => updateSelected('count', e.target.value)}/>
+                </>}
+                <div className="inspector-divider"/>
+                <button className="delete-button" onClick={deleteSelected}><Trash2 size={15}/> Delete this block</button>
+              </div>
+            ) : (
+              <div className="no-selection"><div className="no-selection-icon"><MousePointer2 size={23}/></div><h3>No block selected</h3><p>Select a block on the canvas to edit its properties.</p></div>
+            )
+          ) : (
+            <div className="arrows-list">
+              <div className="selected-block-head"><h2>Connections</h2><p>Review and remove arrows between blocks.</p></div>
+              {edges.length === 0 ? <p className="field-hint">No arrows yet. Use Connect blocks to create one.</p> : edges.map(edge => {
+                const from = nodes.find(n => n.id === edge.source)
+                const to = nodes.find(n => n.id === edge.target)
+                return <div className="arrow-row" key={edge.id}><div><strong>{from?.data.label || 'Block'}</strong><span>{edge.label || 'NEXT'} → {to?.data.label || 'Block'}</span></div><button onClick={() => setEdges(es => es.filter(e => e.id !== edge.id))} title="Delete arrow"><Trash2 size={14}/></button></div>
+              })}
+            </div>
+          )}
+          <div className="inspector-footer"><span><CheckCircle2 size={14}/> Changes update instantly</span></div>
+        </aside>
+      </main>
+
+      <section className="console-panel">
+        <div className="console-heading"><div><Square size={14}/><strong>Output console</strong><span className="console-beta">PREVIEW</span></div><button onClick={() => setLogs([{type:'muted',text:'Console cleared.'}])}><RotateCcw size={14}/> Clear</button></div>
+        <div className="console-body">
+          {logs.map((log, i) => <div className={`console-line ${log.type}`} key={i}><span className="console-prompt">{log.type === 'error' ? '×' : log.type === 'success' ? '✓' : '›'}</span>{log.text}</div>)}
+        </div>
+      </section>
+      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 1.0 · VISUAL EDITOR</span></footer>
+
+      <nav className="mobile-nav">
+        <button className={mobilePanel === 'blocks' ? 'active' : ''} onClick={() => setMobilePanel('blocks')}><Plus size={17}/> Blocks</button>
+        <button className={mobilePanel === 'properties' ? 'active' : ''} onClick={() => setMobilePanel('properties')}><PanelRightClose size={17}/> Properties</button>
+        <button onClick={() => setMobilePanel('canvas')}><Workflow size={17}/> Canvas</button>
+      </nav>
+    </div>
+  )
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+export default function App() {
+  return <AppContent/>
+}
