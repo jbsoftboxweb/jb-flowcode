@@ -54,6 +54,7 @@ export default function FlowNode({ id, data, selected }) {
             <small>{data.question || data.message || (kind === 'input' ? 'Ask a question' : 'Display a result')}</small>
           )}
           {kind === 'input' && <small className="node-variable">Variable: {data.variable || 'value'}{data.runtimeValue !== undefined ? ` = ${String(data.runtimeValue)}` : ''}</small>}
+          {kind === 'output' && data.runtimeValue !== undefined && <small className="node-variable">Result: {String(data.runtimeValue)}</small>}
           {kind === 'process' && <small>{data.expression || 'Add a formula'}</small>}
           {kind === 'process' && data.runtimeValue !== undefined && <small className="node-variable">{data.runtimeValue}</small>}
         </div>

@@ -28,7 +28,7 @@ const defaults = {
   start: { label: 'Start' },
   end: { label: 'End' },
   input: { label: 'Get input', question: 'What is your name?', variable: 'name' },
-  output: { label: 'Show output', message: 'Hello, name!' },
+  output: { label: 'Show output', message: '"Hello, " + name' },
   process: { label: 'Calculate', expression: 'total = 10 + 5' },
   decision: { label: 'Check condition', condition: 'age >= 18' },
   while: { label: 'While condition', condition: 'count < 5' },
@@ -243,6 +243,7 @@ function AppContent() {
     setRuntimeVariables({})
     setPendingInput(null)
     setInputAnswer('')
+    setNodes(nds => nds.map(n => ({ ...n, data: { ...n.data, runtimeValue: undefined, running: false } })))
     setLogs([{ type: 'info', text: '▶ Program started.' }])
     executionRef.current = {
       current: start.id, vars, steps: 0, loopCounts: {}, nodes, edges
@@ -288,8 +289,16 @@ function AppContent() {
           setLogs(old => [...old, { type: 'success', text: `▣ ${lines.length ? lines.join('; ') : 'Process completed'}` }])
         }
         if (d.kind === 'output') {
-          const message = interpolateFlowText(d.message || '', run.vars)
-          setLogs(old => [...old, { type: 'success', text: `▤ ${message}` }])
+          // Output fields use Python-style expressions: quoted text is literal,
+          // and unquoted identifiers are looked up as variables.
+          const expression = (d.message || '').trim()
+          if (!expression) throw new Error('Output is empty. Enter quoted text or a variable name.')
+          const result = evaluateFlowExpression(expression, run.vars)
+          const displayValue = result === null || result === undefined ? 'None' : String(result)
+          setNodes(nds => nds.map(n => n.id === node.id
+            ? { ...n, data: { ...n.data, runtimeValue: displayValue } }
+            : n))
+          setLogs(old => [...old, { type: 'success', text: `▤ ${displayValue}` }])
         }
         if (d.kind === 'decision') {
           const condition = Boolean(evaluateFlowExpression(d.condition || 'False', run.vars))
@@ -371,7 +380,7 @@ function AppContent() {
       if (d.kind === 'end') lines.push('# END')
       if (d.kind === 'input') lines.push(`${d.variable || 'value'} = input("${d.question || 'Enter a value'}")`)
       if (d.kind === 'process') lines.push(d.expression || '# Add a calculation')
-      if (d.kind === 'output') lines.push(`print("${d.message || 'Output'}")`)
+      if (d.kind === 'output') lines.push(`print(${d.message || '"Output"'})`)
       if (d.kind === 'decision') lines.push(`if ${d.condition || 'condition'}:`)
       if (d.kind === 'while') lines.push(`while ${d.condition || 'condition'}:`)
       if (d.kind === 'repeat') lines.push(`for _ in range(${d.count || 5}):`)
@@ -496,8 +505,9 @@ function AppContent() {
                 {selectedNode.data.kind === 'input' && <>
                   <label className="field-label">Question to ask</label>
                   <textarea className="text-field" rows="3" value={selectedNode.data.question || ''} onChange={e => updateSelected('question', e.target.value)}/>
-                  <label className="field-label">Save answer in variable</label>
+                  <label className="field-label">Variable name</label>
                   <input className="text-field" value={selectedNode.data.variable || ''} onChange={e => updateSelected('variable', e.target.value)}/>
+                  <p className="field-hint">This is the variable that stores the user's answer. Use it in Process and Output blocks, for example: name.</p>
                   <label className="field-label">Answer type</label>
                   <select className="text-field" value={selectedNode.data.dataType || 'text'} onChange={e => updateSelected('dataType', e.target.value)}>
                     <option value="text">Text (string)</option>
@@ -509,7 +519,7 @@ function AppContent() {
                 {selectedNode.data.kind === 'output' && <>
                   <label className="field-label">Message / value to display</label>
                   <textarea className="text-field" rows="3" value={selectedNode.data.message || ''} onChange={e => updateSelected('message', e.target.value)}/>
-                  <p className="field-hint">You can refer to variables, for example: Hello, name!</p>
+                  <p className="field-hint">Use Python-style expressions. Put text inside quotes and write variable names without quotes. Examples: <code>"Hello, " + name</code> or <code>age</code>.</p>
                 </>}
                 {selectedNode.data.kind === 'process' && <>
                   <label className="field-label">Formula / instruction</label>
