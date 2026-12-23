@@ -414,7 +414,9 @@ function AppContent() {
             <Link2 size={15}/> {connectMode ? 'Cancel connection' : 'Connect blocks'}
           </button>
           <button className="sub-button" onClick={exportImage}><Image size={15}/> Export PNG</button>
-          <button className="sub-button" onClick={() => fitView({ padding: 0.2 })}><MousePointer2 size={15}/> Fit view</button>
+          <button className="sub-button" onClick={() => {
+            requestAnimationFrame(() => fitView({ padding: 0.25, duration: 250, minZoom: 0.1, maxZoom: 1.5 }))
+          }}><MousePointer2 size={15}/> Fit view</button>
           <button className="sub-button danger-text" onClick={clearWorkspace}><Trash2 size={15}/> Clear</button>
         </div>
       </div>
@@ -463,8 +465,9 @@ function AppContent() {
               onNodeClick={onNodeClick}
               onPaneClick={() => { if (!connectMode) setSelectedId(null) }}
               nodeTypes={nodeTypes}
+              style={{ width: '100%', height: '100%' }}
               fitView
-              fitViewOptions={{ padding: 0.2 }}
+              fitViewOptions={{ padding: 0.25, minZoom: 0.1, maxZoom: 1.5 }}
               deleteKeyCode={['Backspace', 'Delete']}
               proOptions={{ hideAttribution: true }}
               defaultEdgeOptions={{ type: 'smoothstep', animated: true, markerEnd: { type: MarkerType.ArrowClosed } }}
@@ -569,12 +572,15 @@ function AppContent() {
           {Object.keys(runtimeVariables).length > 0 && <div className="runtime-vars"><strong>Variables</strong>{Object.entries(runtimeVariables).map(([key, value]) => <span key={key}>{key} = {JSON.stringify(value)}</span>)}</div>}
         </div>
       </section>
-      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 2.3 · VISUAL EDITOR</span></footer>
+      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 2.4 · VISUAL EDITOR</span></footer>
 
       <nav className="mobile-nav">
         <button className={mobilePanel === 'blocks' ? 'active' : ''} onClick={() => setMobilePanel('blocks')}><Plus size={17}/> Blocks</button>
         <button className={mobilePanel === 'properties' ? 'active' : ''} onClick={() => setMobilePanel('properties')}><PanelRightClose size={17}/> Properties</button>
-        <button onClick={() => setMobilePanel('canvas')}><Workflow size={17}/> Canvas</button>
+        <button className={mobilePanel === 'canvas' ? 'active' : ''} onClick={() => {
+          setMobilePanel('canvas')
+          requestAnimationFrame(() => fitView({ padding: 0.25, duration: 250, minZoom: 0.1, maxZoom: 1.5 }))
+        }}><Workflow size={17}/> Canvas</button>
       </nav>
     </div>
   )
