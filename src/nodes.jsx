@@ -34,14 +34,14 @@ export default function FlowNode({ id, data, selected }) {
       className={`flow-node node-${kind} ${selected ? 'node-selected' : ''} ${data.running ? 'node-running' : ''}`}
       style={{ '--node-bg': palette[0], '--node-fg': palette[1], '--node-accent': palette[2] }}
     >
-      {kind !== 'start' && (
-        <Handle type="target" position={Position.Top} id="in" className={`node-handle target-handle ${['input', 'output', 'process'].includes(kind) ? 'flex-target-top' : ''}`} />
-      )}
-      {['input', 'output', 'process'].includes(kind) && (
+      {['input', 'output', 'process'].includes(kind) ? (
         <>
-          <Handle type="source" position={Position.Top} id="next-top" className="node-handle source-handle flex-source-top" />
-          <Handle type="target" position={Position.Bottom} id="in-bottom" className="node-handle target-handle flex-target-bottom" />
+          {/* Loose connection mode lets each visible port send and receive. */}
+          <Handle type="source" position={Position.Top} id="in" className="node-handle source-handle flexible-port flexible-port-top" />
+          <Handle type="source" position={Position.Bottom} id="next" className="node-handle source-handle flexible-port flexible-port-bottom" />
         </>
+      ) : kind !== 'start' && (
+        <Handle type="target" position={Position.Top} id="in" className="node-handle target-handle" />
       )}
 
       {isDecision ? (
@@ -66,7 +66,7 @@ export default function FlowNode({ id, data, selected }) {
         </div>
       )}
 
-      {kind !== 'end' && !isDecision && (
+      {kind !== 'end' && !isDecision && !['input', 'output', 'process'].includes(kind) && (
         <Handle type="source" position={Position.Bottom} id="next" className={`node-handle source-handle ${['input', 'output', 'process'].includes(kind) ? 'flex-source-bottom' : ''}`} />
       )}
       {isDecision && (

@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import {
   ReactFlow, Background, Controls, MiniMap, addEdge, useEdgesState,
-  useNodesState, useReactFlow, MarkerType, getNodesBounds, getViewportForBounds
+  useNodesState, useReactFlow, MarkerType, ConnectionMode, getNodesBounds, getViewportForBounds
 } from '@xyflow/react'
 import { toPng } from 'html-to-image'
 import {
@@ -12,6 +12,13 @@ import {
 import FlowNode from './nodes.jsx'
 
 const nodeTypes = { flowNode: FlowNode }
+
+// Keep projects created before the single-port update fully compatible.
+const normalizeProjectEdges = edges => (edges || []).map(edge => ({
+  ...edge,
+  sourceHandle: edge.sourceHandle === 'next-top' ? 'in' : edge.sourceHandle,
+  targetHandle: edge.targetHandle === 'in-bottom' ? 'next' : edge.targetHandle
+}))
 
 const blockTypes = [
   { kind: 'start', label: 'Start', description: 'Beginning of your program', icon: '▶', group: 'Flow' },
@@ -164,7 +171,7 @@ function AppContent() {
     try {
       const project = JSON.parse(saved)
       setNodes(project.nodes || [])
-      setEdges(project.edges || [])
+      setEdges(normalizeProjectEdges(project.edges))
       setSelectedId(null)
       setLogs([{ type: 'success', text: 'Project loaded successfully.' }])
       setTimeout(() => fitView({ padding: 0.2 }), 50)
@@ -185,7 +192,7 @@ function AppContent() {
       const project = JSON.parse(await file.text())
       if (!Array.isArray(project.nodes) || !Array.isArray(project.edges)) throw new Error('Invalid project')
       setNodes(project.nodes)
-      setEdges(project.edges)
+      setEdges(normalizeProjectEdges(project.edges))
       setSelectedId(null)
       setLogs([{ type: 'success', text: 'Project imported successfully.' }])
       setTimeout(() => fitView({ padding: 0.2 }), 50)
@@ -465,6 +472,7 @@ function AppContent() {
               onNodesChange={onNodesChange}
               onEdgesChange={onEdgesChange}
               onConnect={onConnect}
+              connectionMode={ConnectionMode.Loose}
               onNodeClick={onNodeClick}
               onPaneClick={() => { if (!connectMode) setSelectedId(null) }}
               nodeTypes={nodeTypes}
