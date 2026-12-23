@@ -285,3 +285,40 @@ button{cursor:pointer}
     height: 38px;
   }
 }
+
+
+/* JB FlowCode 2.5 — Input, Output and Process blocks can connect from either end.
+   Each end has a target (incoming) and source (outgoing) port. The small offset
+   keeps both ports independently clickable while visually grouping them as a pair. */
+.node-input .flex-target-top,
+.node-output .flex-target-top,
+.node-process .flex-target-top {
+  top: -5px !important;
+  left: calc(50% - 6px) !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+.node-input .flex-source-top,
+.node-output .flex-source-top,
+.node-process .flex-source-top {
+  top: -5px !important;
+  left: calc(50% + 6px) !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+.node-input .flex-source-bottom,
+.node-output .flex-source-bottom,
+.node-process .flex-source-bottom {
+  top: auto !important;
+  bottom: -5px !important;
+  left: calc(50% - 6px) !important;
+  right: auto !important;
+}
+.node-input .flex-target-bottom,
+.node-output .flex-target-bottom,
+.node-process .flex-target-bottom {
+  top: auto !important;
+  bottom: -5px !important;
+  left: calc(50% + 6px) !important;
+  right: auto !important;
+}
