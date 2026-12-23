@@ -232,3 +232,56 @@ button{cursor:pointer}
     min-height: 0;
   }
 }
+
+
+/* JB FlowCode 2.5 — While loop branch layout: TRUE right, FALSE bottom */
+.node-while .true-handle {
+  left: auto !important;
+  right: -5px !important;
+  top: 50% !important;
+  bottom: auto !important;
+}
+.node-while .false-handle {
+  left: 50% !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: -5px !important;
+}
+.node-while .branch-labels .true-side {
+  left: auto;
+  right: -42px;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.node-while .branch-labels .false-side {
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: -23px;
+  transform: translateX(-50%);
+}
+
+/* JB FlowCode 2.5 — collapsible output console */
+.console-panel {
+  transition: height .2s ease;
+}
+.console-panel.console-minimized {
+  height: 38px;
+}
+.console-heading .console-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.console-heading .console-toggle {
+  color: #b7c6da;
+}
+.console-heading .console-toggle:hover {
+  color: #fff;
+}
+@media (max-width: 760px) {
+  .console-panel.console-minimized {
+    height: 38px;
+  }
+}

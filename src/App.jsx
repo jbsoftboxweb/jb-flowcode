@@ -7,7 +7,7 @@ import { toPng } from 'html-to-image'
 import {
   Play, Square, RotateCcw, Download, Upload, Image, Plus, MousePointer2,
   Link2, Trash2, Save, FolderOpen, Code2, PanelLeftClose, PanelRightClose,
-  Workflow, ChevronDown, Info, CheckCircle2, AlertCircle, Menu, X
+  Workflow, ChevronDown, ChevronUp, Info, CheckCircle2, AlertCircle, Menu, X
 } from 'lucide-react'
 import FlowNode from './nodes.jsx'
 
@@ -48,6 +48,7 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState('properties')
   const [mobilePanel, setMobilePanel] = useState('blocks')
   const [showCode, setShowCode] = useState(false)
+  const [consoleMinimized, setConsoleMinimized] = useState(false)
   const [pendingInput, setPendingInput] = useState(null)
   const [inputAnswer, setInputAnswer] = useState('')
   const [runtimeVariables, setRuntimeVariables] = useState({})
@@ -230,6 +231,8 @@ function AppContent() {
   }
 
   const runPreview = async () => {
+    // Always reveal the output area when the user starts a preview.
+    setConsoleMinimized(false)
     if (!nodes.length) {
       setLogs([{ type: 'warning', text: 'Add some blocks before running.' }])
       return
@@ -400,8 +403,8 @@ function AppContent() {
         <div className="top-actions">
           <button className="tool-button" onClick={saveProject} title="Save in this browser"><Save size={16}/> <span>Save</span></button>
           <button className="tool-button" onClick={loadProject} title="Load saved project"><FolderOpen size={16}/> <span>Load</span></button>
-          <button className="tool-button" onClick={exportProject} title="Export project JSON"><Download size={16}/> <span>Export</span></button>
-          <button className="tool-button" onClick={() => fileInput.current?.click()} title="Import project JSON"><Upload size={16}/> <span>Import</span></button>
+          <button className="tool-button" onClick={exportProject} title="Export project JSON"><Upload size={16}/> <span>Export</span></button>
+          <button className="tool-button" onClick={() => fileInput.current?.click()} title="Import project JSON"><Download size={16}/> <span>Import</span></button>
           <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={importProject}/>
           <button className="primary-button" onClick={runPreview}><Play size={16} fill="currentColor"/> Preview</button>
         </div>
@@ -558,9 +561,23 @@ function AppContent() {
         </aside>
       </main>
 
-      <section className="console-panel">
-        <div className="console-heading"><div><Square size={14}/><strong>Output console</strong><span className="console-beta">PREVIEW</span></div><button onClick={() => setLogs([{type:'muted',text:'Console cleared.'}])}><RotateCcw size={14}/> Clear</button></div>
-        <div className="console-body">
+      <section className={`console-panel ${consoleMinimized ? 'console-minimized' : ''}`}>
+        <div className="console-heading">
+          <div><Square size={14}/><strong>Output console</strong><span className="console-beta">PREVIEW</span></div>
+          <div className="console-actions">
+            <button onClick={() => setLogs([{type:'muted',text:'Console cleared.'}])} title="Clear console"><RotateCcw size={14}/> Clear</button>
+            <button
+              className="console-toggle"
+              onClick={() => setConsoleMinimized(value => !value)}
+              aria-label={consoleMinimized ? 'Expand output console' : 'Minimize output console'}
+              title={consoleMinimized ? 'Expand console' : 'Minimize console'}
+            >
+              {consoleMinimized ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}
+              {consoleMinimized ? 'Expand' : 'Minimize'}
+            </button>
+          </div>
+        </div>
+        {!consoleMinimized && <div className="console-body">
           {logs.map((log, i) => <div className={`console-line ${log.type}`} key={i}><span className="console-prompt">{log.type === 'error' ? '×' : log.type === 'success' ? '✓' : '›'}</span>{log.text}</div>)}
           {pendingInput && <form className="runtime-input-form" onSubmit={submitRuntimeInput}>
             <label>{pendingInput.question} <small>({pendingInput.variable})</small></label>
@@ -570,9 +587,9 @@ function AppContent() {
             </div>
           </form>}
           {Object.keys(runtimeVariables).length > 0 && <div className="runtime-vars"><strong>Variables</strong>{Object.entries(runtimeVariables).map(([key, value]) => <span key={key}>{key} = {JSON.stringify(value)}</span>)}</div>}
-        </div>
+        </div>}
       </section>
-      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 2.4 · VISUAL EDITOR</span></footer>
+      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 2.5 · VISUAL EDITOR</span></footer>
 
       <nav className="mobile-nav">
         <button className={mobilePanel === 'blocks' ? 'active' : ''} onClick={() => setMobilePanel('blocks')}><Plus size={17}/> Blocks</button>

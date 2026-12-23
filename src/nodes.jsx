@@ -65,12 +65,21 @@ export default function FlowNode({ id, data, selected }) {
       )}
       {isDecision && (
         <>
-          <Handle type="source" position={Position.Bottom} id="true" className="node-handle branch-handle true-handle" />
-          <Handle type="source" position={Position.Right} id="false" className="node-handle branch-handle false-handle" />
+          {kind === 'while' ? (
+            <>
+              <Handle type="source" position={Position.Right} id="true" className="node-handle branch-handle true-handle" />
+              <Handle type="source" position={Position.Bottom} id="false" className="node-handle branch-handle false-handle" />
+            </>
+          ) : (
+            <>
+              <Handle type="source" position={Position.Bottom} id="true" className="node-handle branch-handle true-handle" />
+              <Handle type="source" position={Position.Right} id="false" className="node-handle branch-handle false-handle" />
+            </>
+          )}
         </>
       )}
       {isDecision && (
-        <div className="branch-labels">
+        <div className={`branch-labels ${kind === 'while' ? 'while-branch-labels' : ''}`}>
           <span className="input-side">INPUT</span>
           <span className="true-side">TRUE</span>
           <span className="false-side">FALSE</span>
