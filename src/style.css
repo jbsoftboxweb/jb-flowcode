@@ -322,3 +322,25 @@ button{cursor:pointer}
   left: calc(50% + 6px) !important;
   right: auto !important;
 }
+
+
+/* JB FlowCode 2.5 — one bidirectional-looking port per end on data/process blocks.
+   React Flow Loose mode lets these single visible handles both start and receive edges. */
+.node-input .flexible-port-top,
+.node-output .flexible-port-top,
+.node-process .flexible-port-top {
+  top: -5px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+}
+.node-input .flexible-port-bottom,
+.node-output .flexible-port-bottom,
+.node-process .flexible-port-bottom {
+  top: auto !important;
+  bottom: -5px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+}
