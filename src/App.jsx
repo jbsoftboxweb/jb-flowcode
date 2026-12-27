@@ -533,7 +533,7 @@ function AppContent() {
         <section className="canvas-area" ref={reactFlowWrapper}>
           <div className="canvas-topline">
             <div><span className="canvas-title">Flowchart workspace</span><span className="canvas-subtitle">{nodes.length} blocks · {edges.length} connections</span></div>
-            <div className="canvas-tools"><span className="canvas-status"><span/> Ready</span><button onClick={() => setShowCode(v => !v)}><Code2 size={15}/>{showCode ? 'Hide code' : 'Code preview'}</button></div>
+            <div className="canvas-tools"><span className="canvas-status"><span/> Ready</span><button onClick={() => setShowCode(v => !v)}><Code2 size={15}/>{showCode ? 'Hide code' : 'Code preview'}</button><button className="mobile-preview-button" onClick={runPreview}><Play size={14} fill="currentColor"/> Preview</button></div>
           </div>
           <div className="flow-canvas" onDrop={onDrop} onDragOver={onDragOver}>
             <ReactFlow
@@ -667,7 +667,7 @@ function AppContent() {
           {Object.keys(runtimeVariables).length > 0 && <div className="runtime-vars"><strong>Variables</strong>{Object.entries(runtimeVariables).map(([key, value]) => <span key={key}>{key} = {JSON.stringify(value)}</span>)}</div>}
         </div>}
       </section>
-      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.3 · VISUAL EDITOR</span></footer>
+      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.4 · VISUAL EDITOR</span></footer>
 
       <nav className="mobile-nav">
         <button className={mobilePanel === 'blocks' ? 'active' : ''} onClick={() => setMobilePanel('blocks')}><Plus size={17}/> Blocks</button>
