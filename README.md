@@ -2,87 +2,159 @@
 
 ### Think Visually. Build Logically. Learn Python.
 
-**JB FlowCode** is a browser-based visual flowchart editor designed to help beginners understand programming logic through visual programming.
+**JB FlowCode** is a browser-based visual programming studio that helps beginners understand programming concepts by building and running flowcharts.
 
-Create flowcharts using drag-and-drop blocks, connect logical steps, organize your ideas, and learn how programming works before moving into Python syntax.
+Create programs using visual blocks, connect logical steps, work with variables, make decisions, use loops, and see your program execute — all directly in your browser.
 
-🌐 **Live Demo:** [Open JB FlowCode](https://jbsoftboxweb.github.io/jb-flowcode/)
+<p align="center">
+
+[![Live Demo](https://img.shields.io/badge/🚀_LIVE_DEMO-JB_FlowCode-155EEF?style=for-the-badge)](https://jbsoftboxweb.github.io/jb-flowcode/)
+
+[![Version](https://img.shields.io/badge/Version-3.4.0-2563EB?style=for-the-badge)](https://github.com/jbsoftboxweb/jb-flowcode)
+[![License](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/jbsoftboxweb/jb-flowcode?style=for-the-badge&logo=github)](https://github.com/jbsoftboxweb/jb-flowcode)
+
+</p>
+
+---
+
+## 🌐 Live Demo
+
+**Start building your first flowchart:**
+
+👉 https://jbsoftboxweb.github.io/jb-flowcode/
+
+No installation or account registration is required to use the online editor.
 
 ---
 
 ## ✨ Features
 
-JB FlowCode provides an interactive environment for designing and organizing programming logic.
+### 🎨 1. Visual Flowchart Editor
 
-### 🎨 Visual Flowchart Editor
+Build programming logic using interactive drag-and-drop blocks.
 
-- Drag-and-drop flowchart blocks.
-- Start and End nodes.
-- Input and Output nodes.
-- Process blocks.
-- If/Else decision blocks.
-- While and Repeat loops.
-- Click-to-connect mode.
-- Directional arrows between blocks.
+| Block | Purpose |
+|---|---|
+| 🟢 Start | Begin a program |
+| 🔴 End | Finish a program |
+| ⌨️ Input | Ask the user for information |
+| 📄 Output | Display messages and results |
+| 🟣 Process | Calculate or update variables |
+| 🔶 If / Else | Make decisions using conditions |
+| 🔁 While Loop | Repeat while a condition is true |
+| 🔄 Repeat | Repeat a sequence a fixed number of times |
 
-### ⚙️ Editing Tools
+- Drag blocks onto the canvas.
+- Connect blocks using visual connectors.
+- Create decision branches.
+- Edit block names, conditions, expressions and input settings.
+- Manage and delete connections.
 
-- Editable block properties.
-- Connection list management.
-- Delete individual connections and arrows.
-- Canvas zoom and pan.
-- Fit-to-view functionality.
-- Interactive minimap.
+### ▶️ 2. Flowchart Execution
 
-### 💾 Save & Export
+Run your visual programs directly in the browser.
 
-- Save and load projects using browser local storage.
-- Import and export projects as JSON.
+- Execute connected flowchart logic.
+- Collect user input during execution.
+- Work with variables and calculations.
+- Evaluate conditions.
+- Execute While and Repeat loops.
+- Follow program execution visually.
+- View results, messages and errors in the Output Console.
+
+### 💻 3. Python-Style Code Preview
+
+- View a Python-style representation of your flowchart.
+- Switch between the visual editor and code preview.
+- Understand how visual programming blocks relate to programming instructions.
+
+### 📚 4. Built-in Example Library
+
+Learn by opening ready-made projects.
+
+The example library currently includes:
+
+1. Hello World
+2. Input
+3. Process / Calculate
+4. If / Else
+5. While Loop
+6. Repeat Loop
+
+These examples help beginners understand programming concepts step by step.
+
+### 💾 5. Project Management
+
+- Save projects in browser local storage.
+- Load previously saved projects.
+- Export projects as JSON files.
+- Import JSON projects.
 - Export complete flowcharts as PNG images.
 
-### 📱 Responsive Design
+### 📱 6. Responsive Design
 
-- Responsive interface for different screen sizes.
-- Browser-based experience.
-- No installation required for website visitors.
+Designed to work across desktop, tablet and mobile devices.
+
+- Responsive workspace layout.
+- Mobile hamburger navigation menu.
+- Foldable Blocks and Properties panels.
+- Dedicated Preview button beside Code Preview on smaller screens.
+- Smaller or hidden minimap on compact displays.
+- Mobile-friendly bottom navigation.
+
+### 🌙 7. Light and Dark Themes
+
+- Switch between light and dark modes.
+- Dark styling for the editor and flowchart workspace.
+- Theme preference saved in the browser.
+- Comfortable interface for different lighting conditions.
+
+### 🛠️ 8. Canvas Tools
+
+- Zoom and pan.
+- Fit View.
+- Interactive minimap.
+- Connect Blocks mode.
+- Clear workspace.
+- Output Console with expand and minimize controls.
 
 ---
 
-## 🖥️ Preview
+## 🖥️ Screenshots
 
-Explore JB FlowCode and start creating your own programming flowcharts!
+Explore the JB FlowCode interface.
 
-🔗 [**Launch JB FlowCode**](https://jbsoftboxweb.github.io/jb-flowcode/)
-
-<img width="1920" height="879" alt="Screenshot 2026-12-20 181139" src="https://github.com/user-attachments/assets/7f70bfb1-5f36-4141-a404-65c0bd1b7950" />
-<img width="1920" height="877" alt="Screenshot 2026-12-20 165100" src="https://github.com/user-attachments/assets/53a1e175-8aee-4edf-beee-9332e3f8e8ad" />
-<img width="1920" height="878" alt="Screenshot 2026-12-20 165113" src="https://github.com/user-attachments/assets/7f53af71-3524-489c-a61e-21f091474bc8" />
-<img width="1920" height="879" alt="Screenshot 2026-12-20 171358" src="https://github.com/user-attachments/assets/f06ff4f4-c991-47a2-877d-da1d962ded9f" />
-<img width="1920" height="877" alt="Screenshot 2026-12-20 174528" src="https://github.com/user-attachments/assets/caf759b9-4d25-4d3c-96e6-c3d0eecc6014" />
-
+<!-- Add your latest desktop and mobile screenshots here -->
 
 ---
 
-## 🛠️ Technology
+## 🧰 Technology Stack
 
-JB FlowCode uses modern web development tools to provide an interactive visual programming experience.
+JB FlowCode is built using:
 
-- JavaScript
-- HTML5
-- CSS3
-- Vite
-- Node.js (development environment)
+| Technology | Purpose |
+|---|---|
+| React | User interface |
+| JavaScript | Application logic |
+| Vite | Development and build tool |
+| @xyflow/react | Interactive flowchart editor |
+| Lucide React | Icons |
+| HTML5 & CSS3 | Layout and styling |
+| html-to-image | Flowchart PNG export |
+| Browser Local Storage | Local project and theme preferences |
 
 ---
 
 ## 🚀 Run Locally
 
-Want to explore or contribute to the project?
+Want to explore the source code or contribute?
 
 ### Requirements
 
-- Node.js (LTS version)
+- Node.js (LTS recommended)
 - npm
+- Git
 
 ### Installation
 
@@ -110,7 +182,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL provided by Vite in your browser.
+Open the local URL displayed in your terminal.
 
 ### Build for Production
 
@@ -118,7 +190,7 @@ Open the local URL provided by Vite in your browser.
 npm run build
 ```
 
-The production-ready website will be generated inside the `dist` directory.
+The production-ready files will be generated in the `dist` directory.
 
 ---
 
@@ -126,47 +198,80 @@ The production-ready website will be generated inside the `dist` directory.
 
 JB FlowCode is hosted using **GitHub Pages**.
 
-The project uses GitHub Actions to build and deploy the website automatically.
+The project uses GitHub Actions to build and deploy the website automatically when changes are pushed to the configured deployment branch.
 
-**Deployment URL:**
+**Live website:**
 
-[https://jbsoftboxweb.github.io/jb-flowcode/](https://jbsoftboxweb.github.io/jb-flowcode/)
+https://jbsoftboxweb.github.io/jb-flowcode/
 
 ---
 
 ## 🗺️ Development Roadmap
 
-JB FlowCode is being developed in stages.
+JB FlowCode is continuously evolving. Here are the next development targets.
 
-### Version 1.0 – Visual Editor Foundation
+### ✅ Version 3.4.0 – Responsive Visual Programming Studio
 
-- [x] Drag-and-drop flowchart editor
-- [x] Programming logic blocks
-- [x] Flowchart connections
-- [x] Save and load projects
-- [x] JSON import and export
-- [x] PNG export
-- [x] Canvas navigation tools
-- [x] Responsive layout
+- [x] Interactive drag-and-drop flowchart editor.
+- [x] Start, End, Input and Output blocks.
+- [x] Process and calculation blocks.
+- [x] If / Else decision blocks.
+- [x] While and Repeat loops.
+- [x] Visual flowchart execution.
+- [x] User input and variable handling.
+- [x] Python-style code preview.
+- [x] Built-in example library.
+- [x] JSON project import and export.
+- [x] Browser-based project saving.
+- [x] PNG flowchart export.
+- [x] Light and dark themes.
+- [x] Responsive desktop, tablet and mobile layouts.
+- [x] Foldable side panels.
+- [x] Mobile Preview shortcut.
+- [x] Output Console.
 
-### Stage 2 – Python Integration (Planned)
+### 🎯 Next Target – Python Integration
 
-- [ ] Python code generation from flowcharts
-- [ ] Pyodide-based Python execution
-- [ ] Interactive code preview
-- [ ] Improved programming workflow
+- [ ] Generate executable Python code from flowcharts.
+- [ ] Improve Python code generation for all block types.
+- [ ] Add Python code download.
+- [ ] Explore Pyodide for running actual Python code in the browser.
+- [ ] Improve code preview formatting and readability.
+- [ ] Add better error messages and debugging support.
 
-*Note: The current Preview button checks and displays the connected visual path. It does not execute Python code yet.*
+### 🚀 Future Improvements
+
+- [ ] More beginner-friendly example projects.
+- [ ] More programming blocks and logic features.
+- [ ] Undo and redo functionality.
+- [ ] Keyboard shortcuts.
+- [ ] Improved project management.
+- [ ] More learning resources and tutorials.
+- [ ] Additional mobile usability improvements.
+
+*Roadmap items are development goals and are not necessarily available in the current release.*
 
 ---
 
 ## 🔒 Privacy & Data
 
-Your projects are stored locally in your browser using local storage.
+JB FlowCode is designed to work directly in your browser.
 
 - No account registration required.
-- No server database included in Version 1.0.
-- Export your projects as JSON files to back them up or transfer them.
+- Projects saved through the editor are stored in browser local storage.
+- Theme preference is stored locally.
+- JSON export allows you to back up or transfer projects.
+- The project does not currently use a server-side project database.
+
+**Important:** Clearing your browser's site data may remove locally saved projects. Export important projects as JSON files to keep a backup.
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for details.
 
 ---
 
@@ -174,32 +279,34 @@ Your projects are stored locally in your browser using local storage.
 
 **JB Softbox**
 
-Creating useful digital tools and software projects.
+Creating useful digital tools, web applications and software projects.
 
-🌐 Website: [JB Softbox](https://jbsoftboxweb.github.io/)
-
-💻 GitHub: [@jbsoftboxweb](https://github.com/jbsoftboxweb)
-
-📸 Instagram: [@jbsoftbox](https://www.instagram.com/jbsoftbox/)
+- 🌐 Website: [https://jbsoftboxweb.github.io/](https://jbsoftboxweb.github.io/JB-Softbox-web/)
+- 💻 GitHub: [https://github.com/jbsoftboxweb](https://github.com/jbsoftboxweb)
+- 📸 Instagram: https://www.instagram.com/jbsoftbox/
 
 ---
 
-## ⭐ Support the Project
+## ⭐ Support JB FlowCode
 
 If you find JB FlowCode useful:
 
 - ⭐ Star this repository.
-- 📢 Share it with other learners and developers.
-- 💡 Suggest improvements and new features.
+- 📢 Share it with students, teachers and developers.
+- 💡 Suggest new features and improvements.
+- 🐛 Report bugs and issues.
 - 🤝 Contribute to the project.
 
-Your support helps JB Softbox grow!
+Every bit of support helps JB FlowCode grow!
 
 ---
 
-\<p align="center">
-&#x20; \<b>JB FlowCode\</b>\<br>
-&#x20; Think Visually. Build Logically. Learn Python.
-&#x20; \<br>\<br>
-&#x20; Made with ❤️ by JB Softbox
-\</p>
+<p align="center">
+
+**JB FlowCode v3.4.0**
+
+*Think Visually. Build Logically. Learn Python.*
+
+Made with ❤️ by **JB Softbox**
+
+</p>
