@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react'
 import {
   ReactFlow, Background, Controls, MiniMap, addEdge, useEdgesState,
   useNodesState, useReactFlow, MarkerType, ConnectionMode, getNodesBounds, getViewportForBounds
@@ -7,7 +7,7 @@ import { toPng } from 'html-to-image'
 import {
   Play, Square, RotateCcw, Download, Upload, Image, Plus, MousePointer2,
   Link2, Trash2, Save, FolderOpen, Code2, PanelLeftClose, PanelRightClose,
-  Workflow, ChevronDown, ChevronUp, Info, CheckCircle2, AlertCircle, Menu, X
+  Workflow, ChevronDown, ChevronUp, Info, CheckCircle2, AlertCircle, Menu, X, Moon, Sun
 } from 'lucide-react'
 import FlowNode from './nodes.jsx'
 import helloWorldExample from './examples/hello-world.json'
@@ -72,6 +72,13 @@ function AppContent() {
   const [showCode, setShowCode] = useState(false)
   const [consoleMinimized, setConsoleMinimized] = useState(false)
   const [showExampleLibrary, setShowExampleLibrary] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [darkTheme, setDarkTheme] = useState(() => {
+    try { return localStorage.getItem('jb-flowcode-theme') === 'dark' } catch { return false }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('jb-flowcode-theme', darkTheme ? 'dark' : 'light') } catch {}
+  }, [darkTheme])
   const [pendingInput, setPendingInput] = useState(null)
   const [inputAnswer, setInputAnswer] = useState('')
   const [runtimeVariables, setRuntimeVariables] = useState({})
@@ -437,13 +444,19 @@ function AppContent() {
   const grouped = ['Flow', 'Data', 'Logic', 'Loops']
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${darkTheme ? 'dark-theme' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark"><Workflow size={23} /></div>
           <div><strong>JB FlowCode</strong><span>Visual Programming Studio</span></div>
         </div>
-        <div className="top-actions">
+        <button
+          className="mobile-menu-toggle"
+          onClick={() => setMobileMenuOpen(value => !value)}
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileMenuOpen}
+        >{mobileMenuOpen ? <X size={21}/> : <Menu size={21}/>}</button>
+        <div className={`top-actions ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
           <button className="tool-button" onClick={saveProject} title="Save in this browser"><Save size={16}/> <span>Save</span></button>
           <button className="tool-button" onClick={loadProject} title="Load saved project"><FolderOpen size={16}/> <span>Load</span></button>
           <div className="examples-menu-wrap">
@@ -463,6 +476,9 @@ function AppContent() {
           <button className="tool-button" onClick={exportProject} title="Export project JSON"><Upload size={16}/> <span>Export</span></button>
           <button className="tool-button" onClick={() => fileInput.current?.click()} title="Import project JSON"><Download size={16}/> <span>Import</span></button>
           <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={importProject}/>
+          <button className="tool-button theme-toggle" onClick={() => setDarkTheme(value => !value)} title={`Switch to ${darkTheme ? 'light' : 'dark'} theme`} aria-label={`Switch to ${darkTheme ? 'light' : 'dark'} theme`}>
+            {darkTheme ? <Sun size={16}/> : <Moon size={16}/>} <span>{darkTheme ? 'Light theme' : 'Dark theme'}</span>
+          </button>
           <button className="primary-button" onClick={runPreview}><Play size={16} fill="currentColor"/> Preview</button>
         </div>
       </header>
@@ -647,7 +663,7 @@ function AppContent() {
           {Object.keys(runtimeVariables).length > 0 && <div className="runtime-vars"><strong>Variables</strong>{Object.entries(runtimeVariables).map(([key, value]) => <span key={key}>{key} = {JSON.stringify(value)}</span>)}</div>}
         </div>}
       </section>
-      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.0 · VISUAL EDITOR</span></footer>
+      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.1 · VISUAL EDITOR</span></footer>
 
       <nav className="mobile-nav">
         <button className={mobilePanel === 'blocks' ? 'active' : ''} onClick={() => setMobilePanel('blocks')}><Plus size={17}/> Blocks</button>
