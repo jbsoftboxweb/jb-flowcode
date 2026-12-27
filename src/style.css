@@ -480,14 +480,37 @@ button{cursor:pointer}
 .dark-theme .react-flow__minimap{background:#1b2a40;border-color:#40536d}
 .dark-theme .react-flow__controls{background:#1b2a40;border-color:#40536d!important}
 .dark-theme .react-flow__controls-button{background:#23364f!important;border-color:#40536d!important;fill:#d5e2f3!important}
-@media (min-width:761px) and (max-width:1050px){
-  .workspace-layout{grid-template-columns:210px minmax(0,1fr) 235px;position:relative}
+@media (min-width:761px) and (max-width:1200px){
+  .workspace-layout{
+    grid-template-columns:210px minmax(0,1fr) 235px;
+    position:relative;
+    min-width:0;
+  }
+  .workspace-layout > .left-panel{grid-column:1;grid-row:1;min-width:0}
+  .workspace-layout > .canvas-area{grid-column:2;grid-row:1;min-width:0}
+  .workspace-layout > .right-panel{grid-column:3;grid-row:1;min-width:0}
   .panel-fold-button{display:flex}
   .workspace-layout.left-collapsed{grid-template-columns:0 minmax(0,1fr) 235px}
   .workspace-layout.right-collapsed{grid-template-columns:210px minmax(0,1fr) 0}
   .workspace-layout.left-collapsed.right-collapsed{grid-template-columns:0 minmax(0,1fr) 0}
-  .workspace-layout.left-collapsed .left-panel,.workspace-layout.right-collapsed .right-panel{display:none}
-  .workspace-layout.left-collapsed .reopen-left,.workspace-layout.right-collapsed .reopen-right{display:flex}
+  /* Keep each panel in its own grid track. display:none would make the
+     remaining panels auto-place into the wrong columns when one is folded. */
+  .workspace-layout.left-collapsed > .left-panel,
+  .workspace-layout.right-collapsed > .right-panel{
+    display:flex;
+    visibility:hidden;
+    width:0;
+    min-width:0;
+    padding:0;
+    border:0;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .workspace-layout.left-collapsed .reopen-left,
+  .workspace-layout.right-collapsed .reopen-right{display:flex}
+  .workspace-layout .panel-reopen-button{position:absolute;top:10px}
+  .workspace-layout .reopen-left{left:8px}
+  .workspace-layout .reopen-right{right:8px}
   .react-flow__minimap{width:92px!important;height:62px!important}
 }
 @media (max-width:760px){
