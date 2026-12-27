@@ -1,0 +1,231 @@
+{
+  "app": "JB FlowCode",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "block_1798014067579_10",
+      "type": "flowNode",
+      "position": {
+        "x": 226.60605440086778,
+        "y": 289.0653621022963
+      },
+      "data": {
+        "kind": "start",
+        "label": "Start",
+        "running": false
+      },
+      "measured": {
+        "width": 145,
+        "height": 58
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798014276386_11",
+      "type": "flowNode",
+      "position": {
+        "x": 215.9328239061693,
+        "y": 600.6668603832899
+      },
+      "data": {
+        "kind": "while",
+        "label": "While condition",
+        "condition": "count <= 5",
+        "running": false
+      },
+      "measured": {
+        "width": 154,
+        "height": 132
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798014278152_12",
+      "type": "flowNode",
+      "position": {
+        "x": 220.8545949341148,
+        "y": 407.5454271174087
+      },
+      "data": {
+        "kind": "process",
+        "label": "Set Count",
+        "expression": "count = 0",
+        "runtimeValue": "count = 6",
+        "running": false
+      },
+      "measured": {
+        "width": 145,
+        "height": 85
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798014307496_13",
+      "type": "flowNode",
+      "position": {
+        "x": 506.9003133189724,
+        "y": 533.2627325543885
+      },
+      "data": {
+        "kind": "process",
+        "label": "Calculate",
+        "expression": "count = count + 1",
+        "runtimeValue": "count = 6",
+        "running": false
+      },
+      "measured": {
+        "width": 145,
+        "height": 85
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798014340689_14",
+      "type": "flowNode",
+      "position": {
+        "x": 458.27781884312367,
+        "y": 639.9950375013736
+      },
+      "data": {
+        "kind": "output",
+        "label": "Show output",
+        "message": "count",
+        "runtimeValue": "5",
+        "running": false
+      },
+      "measured": {
+        "width": 145,
+        "height": 85
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798014375354_15",
+      "type": "flowNode",
+      "position": {
+        "x": 263.7878409397286,
+        "y": 789.4202644271527
+      },
+      "data": {
+        "kind": "end",
+        "label": "End",
+        "running": false
+      },
+      "measured": {
+        "width": 145,
+        "height": 58
+      },
+      "selected": true,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798014067579_10",
+      "sourceHandle": "next",
+      "target": "block_1798014278152_12",
+      "targetHandle": "in",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798014067579_10next-block_1798014278152_12in"
+    },
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798014278152_12",
+      "sourceHandle": "next",
+      "target": "block_1798014276386_11",
+      "targetHandle": "in",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798014278152_12next-block_1798014276386_11in"
+    },
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798014276386_11",
+      "sourceHandle": "true",
+      "target": "block_1798014340689_14",
+      "targetHandle": "next",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798014276386_11true-block_1798014340689_14next"
+    },
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798014340689_14",
+      "sourceHandle": "in",
+      "target": "block_1798014307496_13",
+      "targetHandle": "next",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798014340689_14in-block_1798014307496_13next"
+    },
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798014307496_13",
+      "sourceHandle": "in",
+      "target": "block_1798014276386_11",
+      "targetHandle": "in",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798014307496_13in-block_1798014276386_11in"
+    },
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798014276386_11",
+      "sourceHandle": "false",
+      "target": "block_1798014375354_15",
+      "targetHandle": "in",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798014276386_11false-block_1798014375354_15in"
+    }
+  ]
+}
