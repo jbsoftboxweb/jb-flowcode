@@ -467,3 +467,33 @@ button{cursor:pointer}
 @media (max-width: 420px) {
   .top-actions .examples-dropdown { right: 10px; }
 }
+
+
+/* Responsive workspace panel folding and dark canvas refinements */
+.panel-heading-actions{display:flex;align-items:center;gap:7px}
+.panel-fold-button{display:none;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #dce5ef;border-radius:7px;background:#f8fafc;color:#64748b;padding:0;flex-shrink:0}
+.panel-reopen-button{display:none;position:absolute;top:10px;z-index:15;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;padding:8px 9px;font-size:10px;font-weight:700;box-shadow:0 4px 14px #0f172a18}
+.reopen-left{left:9px}.reopen-right{right:9px}
+.dark-theme .panel-fold-button{background:#23364f;border-color:#3a4e69;color:#d5e2f3}
+.dark-theme .panel-reopen-button{background:#1b2a40;border-color:#40536d;color:#e5edf8}
+.dark-theme .react-flow{background-color:#111b2b!important}
+.dark-theme .react-flow__minimap{background:#1b2a40;border-color:#40536d}
+.dark-theme .react-flow__controls{background:#1b2a40;border-color:#40536d!important}
+.dark-theme .react-flow__controls-button{background:#23364f!important;border-color:#40536d!important;fill:#d5e2f3!important}
+@media (min-width:761px) and (max-width:1050px){
+  .workspace-layout{grid-template-columns:210px minmax(0,1fr) 235px;position:relative}
+  .panel-fold-button{display:flex}
+  .workspace-layout.left-collapsed{grid-template-columns:0 minmax(0,1fr) 235px}
+  .workspace-layout.right-collapsed{grid-template-columns:210px minmax(0,1fr) 0}
+  .workspace-layout.left-collapsed.right-collapsed{grid-template-columns:0 minmax(0,1fr) 0}
+  .workspace-layout.left-collapsed .left-panel,.workspace-layout.right-collapsed .right-panel{display:none}
+  .workspace-layout.left-collapsed .reopen-left,.workspace-layout.right-collapsed .reopen-right{display:flex}
+  .react-flow__minimap{width:92px!important;height:62px!important}
+}
+@media (max-width:760px){
+  .panel-fold-button{display:flex}
+  .left-panel.mobile-visible .panel-heading,.right-panel.mobile-visible .inspector-tabs{position:sticky;top:0;background:inherit;z-index:2}
+  .panel-reopen-button{display:none!important}
+  .react-flow__minimap{width:76px!important;height:52px!important;right:6px!important;bottom:6px!important;opacity:.78}
+}
+@media (max-width:520px){.react-flow__minimap{display:none!important}}
