@@ -1,0 +1,7 @@
+
+# JB Softbox - Robots.txt
+
+User-agent: *
+Allow: /
+
+Sitemap: https://jbsoftboxweb.github.io/jb-flowcode/sitemap.xml
