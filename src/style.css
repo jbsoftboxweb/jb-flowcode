@@ -362,3 +362,108 @@ button{cursor:pointer}
 .examples-dismiss { position:fixed; inset:0; z-index:1004; background:transparent; border:0; padding:0; }
 .examples-dropdown { z-index:1006; }
 @media (max-width: 760px) { .examples-dropdown { position:fixed; top:64px; right:10px; width:min(340px, calc(100vw - 20px)); max-height:calc(100dvh - 84px); overflow:auto; } .examples-trigger span { display:inline; } }
+
+
+/* JB FlowCode 3.1 — compact mobile menu and optional dark theme */
+.mobile-menu-toggle {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 8px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.mobile-menu-toggle:hover { background: #ffffff18; }
+
+.app-shell.dark-theme { background: #111827; color: #e5edf8; }
+.dark-theme .subbar,
+.dark-theme .canvas-topline,
+.dark-theme .left-panel,
+.dark-theme .right-panel,
+.dark-theme .mobile-nav { background: #172235; border-color: #2b3a50; }
+.dark-theme .breadcrumb strong,
+.dark-theme .panel-heading h2,
+.dark-theme .canvas-title,
+.dark-theme .block-copy strong,
+.dark-theme .selected-block-head h2,
+.dark-theme .no-selection h3,
+.dark-theme .inspector-tabs button,
+.dark-theme .inspector-content,
+.dark-theme .arrows-list { color: #e5edf8; }
+.dark-theme .breadcrumb,
+.dark-theme .panel-help,
+.dark-theme .block-group h3,
+.dark-theme .field-hint,
+.dark-theme .selected-block-head p,
+.dark-theme .no-selection p { color: #9aabc2; }
+.dark-theme .canvas-area,
+.dark-theme .flow-canvas { background: #111b2b; }
+.dark-theme .block-item,
+.dark-theme .text-field,
+.dark-theme .arrow-row { background: #202e43; border-color: #35465e; color: #e5edf8; }
+.dark-theme .block-item:hover { border-color: #5276a8; }
+.dark-theme .block-copy small { color: #a5b4c8; }
+.dark-theme .sidebar-tip { background: #1d304b; border-color: #304967; color: #b7c8df; }
+.dark-theme .inspector-tabs { border-color: #2b3a50; }
+.dark-theme .inspector-tabs button.selected { color: #80adff; border-color: #4c8dff; }
+.dark-theme .field-label { color: #c8d5e7; }
+.dark-theme .inspector-divider { background: #35465e; }
+.dark-theme .inspector-footer { border-color: #2b3a50; color: #9aabc2; }
+.dark-theme .canvas-topline { border-color: #2b3a50; }
+.dark-theme .canvas-tools button { background: #233b5d; color: #a9caff; }
+.dark-theme .mobile-nav { border-top-color: #2b3a50; }
+.dark-theme .mobile-nav button { color: #9aabc2; }
+.dark-theme .mobile-nav button.active { background: #233b5d; color: #9bc0ff; }
+.dark-theme .app-footer { background: #111827; color: #9aabc2; border-color: #2b3a50; }
+.dark-theme .count-pill { background: #233b5d; color: #a9caff; }
+.dark-theme .examples-dropdown { background: #1b2a40; border-color: #35465e; }
+.dark-theme .examples-dropdown-heading,
+.dark-theme .example-option { color: #e5edf8; border-color: #35465e; }
+.dark-theme .example-option:hover { background: #263b58; }
+.dark-theme .example-option-copy small { color: #9aabc2; }
+.dark-theme .console-panel { background: #101b2b; border-color: #2b3a50; }
+.dark-theme .console-heading { border-color: #2b3a50; }
+
+@media (max-width: 760px) {
+  .topbar { position: relative; z-index: 30; }
+  .mobile-menu-toggle { display: flex; margin-left: auto; }
+  .top-actions {
+    display: none;
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 8px;
+    width: min(260px, calc(100vw - 16px));
+    padding: 10px;
+    background: #142944;
+    border: 1px solid #294363;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 14px 30px #07142655;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    z-index: 40;
+  }
+  .top-actions.mobile-menu-open { display: flex; }
+  .top-actions .tool-button,
+  .top-actions .primary-button {
+    display: flex;
+    width: 100%;
+    min-height: 40px;
+    justify-content: flex-start;
+    padding: 9px 11px;
+    margin: 0;
+    color: #e5edf8;
+    font-size: 12px;
+  }
+  .top-actions .tool-button span { display: inline; }
+  .top-actions .primary-button { background: #3478f6; }
+  .top-actions .examples-menu-wrap { width: 100%; }
+  .top-actions .examples-trigger { width: 100%; }
+  .top-actions .examples-dropdown { top: 64px; right: 10px; }
+  .dark-theme .top-actions { background: #101b2b; border-color: #35465e; }
+}
+@media (max-width: 420px) {
+  .top-actions .examples-dropdown { right: 10px; }
+}
