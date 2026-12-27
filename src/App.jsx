@@ -10,6 +10,21 @@ import {
   Workflow, ChevronDown, ChevronUp, Info, CheckCircle2, AlertCircle, Menu, X
 } from 'lucide-react'
 import FlowNode from './nodes.jsx'
+import helloWorldExample from './examples/hello-world.json'
+import inputExample from './examples/input.json'
+import processExample from './examples/process.json'
+import ifExample from './examples/if.json'
+import whileExample from './examples/while.json'
+import repeatExample from './examples/repeat.json'
+
+const exampleLibrary = [
+  { id: 'hello-world', title: 'Hello World', description: 'Display a simple greeting.', project: helloWorldExample },
+  { id: 'input', title: 'Input', description: 'Ask the user for information and store it in a variable.', project: inputExample },
+  { id: 'process', title: 'Process', description: 'Use variables and calculations in a process block.', project: processExample },
+  { id: 'if', title: 'If / Else', description: 'Make a decision using a condition.', project: ifExample },
+  { id: 'while', title: 'While Loop', description: 'Repeat while a condition is true.', project: whileExample },
+  { id: 'repeat', title: 'Repeat Loop', description: 'Repeat a sequence a fixed number of times.', project: repeatExample }
+]
 
 const nodeTypes = { flowNode: FlowNode }
 
@@ -56,6 +71,7 @@ function AppContent() {
   const [mobilePanel, setMobilePanel] = useState('blocks')
   const [showCode, setShowCode] = useState(false)
   const [consoleMinimized, setConsoleMinimized] = useState(false)
+  const [showExampleLibrary, setShowExampleLibrary] = useState(false)
   const [pendingInput, setPendingInput] = useState(null)
   const [inputAnswer, setInputAnswer] = useState('')
   const [runtimeVariables, setRuntimeVariables] = useState({})
@@ -200,6 +216,26 @@ function AppContent() {
       setLogs([{ type: 'error', text: 'Invalid JB FlowCode project file.' }])
     }
     event.target.value = ''
+  }
+
+  const loadExample = (example) => {
+    if (nodes.length && !window.confirm(`Load “${example.title}”? This will replace the current workspace. Save or export your work first if needed.`)) return
+    const projectNodes = (example.project.nodes || []).map(node => ({
+      ...node,
+      selected: false,
+      dragging: false,
+      data: { ...node.data, running: false, runtimeValue: undefined }
+    }))
+    setNodes(projectNodes)
+    setEdges(normalizeProjectEdges(example.project.edges || []))
+    setSelectedId(null)
+    setConnectMode(false)
+    setConnectSource(null)
+    setShowExampleLibrary(false)
+    setPendingInput(null)
+    setRuntimeVariables({})
+    setLogs([{ type: 'success', text: `${example.title} example loaded. Press Preview to run it.` }])
+    setTimeout(() => fitView({ padding: 0.22, duration: 300, minZoom: 0.1, maxZoom: 1.5 }), 100)
   }
 
   const exportImage = async () => {
@@ -410,6 +446,20 @@ function AppContent() {
         <div className="top-actions">
           <button className="tool-button" onClick={saveProject} title="Save in this browser"><Save size={16}/> <span>Save</span></button>
           <button className="tool-button" onClick={loadProject} title="Load saved project"><FolderOpen size={16}/> <span>Load</span></button>
+          <div className="examples-menu-wrap">
+            <button className={`tool-button examples-trigger ${showExampleLibrary ? 'active' : ''}`} onClick={() => setShowExampleLibrary(value => !value)} aria-expanded={showExampleLibrary} title="Open example library"><Workflow size={16}/> <span>Examples</span><ChevronDown size={13}/></button>
+            {showExampleLibrary && <>
+              <button className="examples-dismiss" aria-label="Close example library" onClick={() => setShowExampleLibrary(false)} />
+              <div className="examples-dropdown">
+                <div className="examples-dropdown-heading"><strong>Example Library</strong><span>6 beginner projects</span></div>
+                {exampleLibrary.map((example, index) => <button className="example-option" key={example.id} onClick={() => loadExample(example)}>
+                  <span className="example-number">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="example-option-copy"><strong>{example.title}</strong><small>{example.description}</small></span>
+                  <ChevronDown className="example-option-arrow" size={14}/>
+                </button>)}
+              </div>
+            </>}
+          </div>
           <button className="tool-button" onClick={exportProject} title="Export project JSON"><Upload size={16}/> <span>Export</span></button>
           <button className="tool-button" onClick={() => fileInput.current?.click()} title="Import project JSON"><Download size={16}/> <span>Import</span></button>
           <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={importProject}/>
@@ -597,7 +647,7 @@ function AppContent() {
           {Object.keys(runtimeVariables).length > 0 && <div className="runtime-vars"><strong>Variables</strong>{Object.entries(runtimeVariables).map(([key, value]) => <span key={key}>{key} = {JSON.stringify(value)}</span>)}</div>}
         </div>}
       </section>
-      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 2.5 · VISUAL EDITOR</span></footer>
+      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.0 · VISUAL EDITOR</span></footer>
 
       <nav className="mobile-nav">
         <button className={mobilePanel === 'blocks' ? 'active' : ''} onClick={() => setMobilePanel('blocks')}><Plus size={17}/> Blocks</button>

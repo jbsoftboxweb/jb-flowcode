@@ -1,0 +1,101 @@
+{
+  "app": "JB FlowCode",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "block_1798006425447_1",
+      "type": "flowNode",
+      "position": {
+        "x": 330.66666666666663,
+        "y": 47.66666666666667
+      },
+      "data": {
+        "kind": "start",
+        "label": "Start",
+        "running": false
+      },
+      "measured": {
+        "width": 145,
+        "height": 58
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798006452954_2",
+      "type": "flowNode",
+      "position": {
+        "x": 284.9045333333334,
+        "y": 158.68613333333334
+      },
+      "data": {
+        "kind": "output",
+        "label": "Show output",
+        "message": "\"Hello World, \"",
+        "runtimeValue": "Hello World, ",
+        "running": false
+      },
+      "measured": {
+        "width": 145,
+        "height": 85
+      },
+      "selected": true,
+      "dragging": false
+    },
+    {
+      "id": "block_1798006469226_3",
+      "type": "flowNode",
+      "position": {
+        "x": 338.6533333333333,
+        "y": 270.13820833333335
+      },
+      "data": {
+        "kind": "end",
+        "label": "End",
+        "running": false
+      },
+      "measured": {
+        "width": 145,
+        "height": 58
+      },
+      "selected": false,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798006425447_1",
+      "sourceHandle": "next",
+      "target": "block_1798006452954_2",
+      "targetHandle": "in",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798006425447_1next-block_1798006452954_2in"
+    },
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798006452954_2",
+      "sourceHandle": "next",
+      "target": "block_1798006469226_3",
+      "targetHandle": "in",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798006452954_2next-block_1798006469226_3in"
+    }
+  ]
+}

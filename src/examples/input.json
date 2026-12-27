@@ -1,0 +1,143 @@
+{
+  "app": "JB FlowCode",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "block_1798006581610_4",
+      "type": "flowNode",
+      "position": {
+        "x": 341.8876505462305,
+        "y": 127.66237334631525
+      },
+      "data": {
+        "kind": "start",
+        "label": "Start"
+      },
+      "measured": {
+        "width": 145,
+        "height": 58
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798006587680_5",
+      "type": "flowNode",
+      "position": {
+        "x": 267.3624940064393,
+        "y": 230.22434711002765
+      },
+      "data": {
+        "kind": "input",
+        "label": "Get input",
+        "question": "What is your name?",
+        "variable": "name"
+      },
+      "measured": {
+        "width": 145,
+        "height": 85
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798006590316_6",
+      "type": "flowNode",
+      "position": {
+        "x": 402.3759146234704,
+        "y": 359.90492774542804
+      },
+      "data": {
+        "kind": "output",
+        "label": "Show output",
+        "message": "\"Hello, \" + name"
+      },
+      "measured": {
+        "width": 145,
+        "height": 64
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "block_1798006610920_7",
+      "type": "flowNode",
+      "position": {
+        "x": 339.654248392993,
+        "y": 474.02469747927915
+      },
+      "data": {
+        "kind": "end",
+        "label": "End"
+      },
+      "measured": {
+        "width": 145,
+        "height": 58
+      },
+      "selected": true,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_block_1798006581610_4_block_1798006587680_5_1798006619904",
+      "source": "block_1798006581610_4",
+      "target": "block_1798006587680_5",
+      "sourceHandle": "next",
+      "targetHandle": "in",
+      "type": "smoothstep",
+      "animated": true,
+      "labelStyle": {
+        "fill": "#475569",
+        "fontWeight": 700,
+        "fontSize": 10
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.9
+      },
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798006587680_5",
+      "sourceHandle": "next",
+      "target": "block_1798006590316_6",
+      "targetHandle": "in",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798006587680_5next-block_1798006590316_6in"
+    },
+    {
+      "type": "smoothstep",
+      "animated": true,
+      "markerEnd": {
+        "type": "arrowclosed",
+        "color": "#64748b"
+      },
+      "source": "block_1798006590316_6",
+      "sourceHandle": "next",
+      "target": "block_1798006610920_7",
+      "targetHandle": "in",
+      "style": {
+        "stroke": "#64748b",
+        "strokeWidth": 2
+      },
+      "id": "xy-edge__block_1798006590316_6next-block_1798006610920_7in"
+    }
+  ]
+}
