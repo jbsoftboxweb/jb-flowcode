@@ -125,7 +125,13 @@ Designed to work across desktop, tablet and mobile devices.
 
 Explore the JB FlowCode interface.
 
-<!-- Add your latest desktop and mobile screenshots here -->
+<img width="1920" height="1080" alt="Screenshot 2026-12-27 104000" src="https://github.com/user-attachments/assets/b368a8d5-421e-4855-8e98-8adba4da0e5a" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-27 104343" src="https://github.com/user-attachments/assets/d59b0801-7b47-42c5-90d8-61eaa634b9da" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-27 104015" src="https://github.com/user-attachments/assets/68dc1e18-9820-4d74-9efe-8e03d1925945" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-27 104032" src="https://github.com/user-attachments/assets/dcc79615-410d-468f-b7b3-590370059e0b" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-27 104116" src="https://github.com/user-attachments/assets/e86121f8-3d5e-44d1-a34d-b73f036948d8" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-27 104256" src="https://github.com/user-attachments/assets/a521fd0c-7132-4a9e-8aff-231baf5c3b25" />
+
 
 ---
 
