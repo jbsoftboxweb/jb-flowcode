@@ -69,6 +69,8 @@ function AppContent() {
   const [logs, setLogs] = useState([{ type: 'muted', text: 'Welcome to JB FlowCode. Add blocks to begin building.' }])
   const [activeTab, setActiveTab] = useState('properties')
   const [mobilePanel, setMobilePanel] = useState('blocks')
+  const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false)
+  const [rightPanelCollapsed, setRightPanelCollapsed] = useState(false)
   const [showCode, setShowCode] = useState(false)
   const [consoleMinimized, setConsoleMinimized] = useState(false)
   const [showExampleLibrary, setShowExampleLibrary] = useState(false)
@@ -499,9 +501,11 @@ function AppContent() {
 
       {connectMode && <div className="connect-banner"><Link2 size={16}/> {connectSource ? 'Now click the destination block.' : 'Click the source block first, then click the destination block.'} <button onClick={() => {setConnectMode(false);setConnectSource(null)}}><X size={14}/></button></div>}
 
-      <main className="workspace-layout">
+      <main className={`workspace-layout ${leftPanelCollapsed ? 'left-collapsed' : ''} ${rightPanelCollapsed ? 'right-collapsed' : ''}`}>
+        {leftPanelCollapsed && <button className="panel-reopen-button reopen-left" onClick={() => setLeftPanelCollapsed(false)} title="Show blocks" aria-label="Show blocks"><PanelLeftClose size={17}/><span>Blocks</span></button>}
+        {rightPanelCollapsed && <button className="panel-reopen-button reopen-right" onClick={() => setRightPanelCollapsed(false)} title="Show properties" aria-label="Show properties"><PanelRightClose size={17}/><span>Properties</span></button>}
         <aside className={`left-panel ${mobilePanel === 'blocks' ? 'mobile-visible' : ''}`}>
-          <div className="panel-heading"><div><span className="eyebrow">BUILD</span><h2>Blocks</h2></div><span className="count-pill">{blockTypes.length}</span></div>
+          <div className="panel-heading"><div><span className="eyebrow">BUILD</span><h2>Blocks</h2></div><div className="panel-heading-actions"><span className="count-pill">{blockTypes.length}</span><button className="panel-fold-button" onClick={() => { if (window.matchMedia('(max-width: 760px)').matches) setMobilePanel('canvas'); else setLeftPanelCollapsed(true) }} aria-label="Fold blocks panel" title="Fold blocks panel"><PanelLeftClose size={16}/></button></div></div>
           <p className="panel-help">Drag a block onto the canvas, or click to add it.</p>
           {grouped.map(group => (
             <section className="block-group" key={group}>
@@ -549,11 +553,11 @@ function AppContent() {
               proOptions={{ hideAttribution: true }}
               defaultEdgeOptions={{ type: 'smoothstep', animated: true, markerEnd: { type: MarkerType.ArrowClosed } }}
             >
-              <Background color="#dbe3ee" gap={22} size={1}/>
+              <Background color={darkTheme ? "#334155" : "#dbe3ee"} gap={22} size={1}/>
               <Controls position="bottom-left"/>
-              <MiniMap position="bottom-right" nodeColor={n => ({
+              <MiniMap className="flow-minimap" position="bottom-right" nodeColor={n => ({
                 start:'#22c55e',end:'#ef4444',input:'#3b82f6',output:'#06b6d4',process:'#8b5cf6',decision:'#f97316',while:'#f59e0b',repeat:'#ec4899'
-              }[n.data.kind] || '#94a3b8')} maskColor="rgba(15,23,42,.08)"/>
+              }[n.data.kind] || '#94a3b8')} maskColor={darkTheme ? "rgba(0,0,0,.35)" : "rgba(15,23,42,.08)"} pannable zoomable/>
             </ReactFlow>
             {nodes.length === 0 && (
               <div className="empty-state">
@@ -572,7 +576,7 @@ function AppContent() {
         </section>
 
         <aside className={`right-panel ${mobilePanel === 'properties' ? 'mobile-visible' : ''}`}>
-          <div className="inspector-tabs">
+          <div className="inspector-tabs"><button className="panel-fold-button inspector-fold" onClick={() => { if (window.matchMedia('(max-width: 760px)').matches) setMobilePanel('canvas'); else setRightPanelCollapsed(true) }} aria-label="Fold properties panel" title="Fold properties panel"><PanelRightClose size={16}/></button>
             <button className={activeTab === 'properties' ? 'selected' : ''} onClick={() => setActiveTab('properties')}>Properties</button>
             <button className={activeTab === 'arrows' ? 'selected' : ''} onClick={() => setActiveTab('arrows')}>Arrows <span>{edges.length}</span></button>
           </div>
@@ -663,7 +667,7 @@ function AppContent() {
           {Object.keys(runtimeVariables).length > 0 && <div className="runtime-vars"><strong>Variables</strong>{Object.entries(runtimeVariables).map(([key, value]) => <span key={key}>{key} = {JSON.stringify(value)}</span>)}</div>}
         </div>}
       </section>
-      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.1 · VISUAL EDITOR</span></footer>
+      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.2 · VISUAL EDITOR</span></footer>
 
       <nav className="mobile-nav">
         <button className={mobilePanel === 'blocks' ? 'active' : ''} onClick={() => setMobilePanel('blocks')}><Plus size={17}/> Blocks</button>
