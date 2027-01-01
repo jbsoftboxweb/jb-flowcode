@@ -21,7 +21,7 @@ button{cursor:pointer}
 .console-panel{height:137px;flex-shrink:0;background:#111c2d;color:#dce5f1;display:flex;flex-direction:column;border-top:1px solid #26364b}.console-heading{height:37px;flex-shrink:0;border-bottom:1px solid #26364b;display:flex;align-items:center;justify-content:space-between;padding:0 17px}.console-heading>div{display:flex;align-items:center;gap:8px}.console-heading strong{font-size:10px}.console-heading svg{color:#8da1ba}.console-beta{font-size:7px;font-weight:800;letter-spacing:.8px;background:#263b59;color:#a9c5ed;padding:3px 5px;border-radius:3px}.console-heading button{border:0;background:transparent;color:#9aabc1;font-size:9px;display:flex;align-items:center;gap:5px}.console-body{padding:9px 17px;overflow:auto;display:flex;flex-direction:column;gap:5px}.console-line{font:10px ui-monospace,SFMono-Regular,monospace;display:flex;gap:8px;color:#d6e0ed}.console-line.success{color:#8ce0b0}.console-line.error{color:#ff9d9d}.console-line.warning{color:#f5cd79}.console-line.info{color:#9bc4ff}.console-line.muted{color:#8393a9}.console-prompt{font-weight:800}
 .app-footer{height:27px;flex-shrink:0;background:#fff;border-top:1px solid #e7edf3;display:flex;align-items:center;justify-content:space-between;padding:0 17px;color:#9aa6b5;font-size:8px}.stage-label{font-size:7px;letter-spacing:.7px;font-weight:800;color:#8b9bb0}.connect-banner{background:#eaf2ff;color:#2862b8;padding:8px 15px;font-size:10px;font-weight:600;display:flex;align-items:center;gap:8px}.connect-banner button{margin-left:auto;border:0;background:transparent;color:inherit;display:flex}.code-preview{height:150px;flex-shrink:0;background:#172337;color:#dbeafe;border-top:1px solid #34445b;overflow:auto}.code-head{padding:8px 13px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#d8e5f7;border-bottom:1px solid #34445b}.code-head span{display:flex;align-items:center;gap:6px}.code-head small{font-size:8px;color:#91a6c2}.code-preview pre{font:10px/1.6 ui-monospace,monospace;padding:8px 14px;margin:0;color:#a9d5ff;white-space:pre-wrap}
 .mobile-nav{display:none}
-.mobile-preview-button{display:none}
+.mobile-preview-button{display:flex;align-items:center;gap:5px;background:#3478f6!important;color:#fff!important;border:0!important;border-radius:6px!important;font-weight:700!important}
 @media(max-width:1050px){.workspace-layout{grid-template-columns:210px minmax(300px,1fr) 235px}.left-panel{padding:15px 10px}.right-panel .inspector-content{padding:14px 11px}.topbar{padding:0 14px}.tool-button span{display:none}}
 @media(max-width:760px){.mobile-preview-button{display:flex;align-items:center;gap:5px;background:#3478f6!important;color:#fff!important;border:0!important;border-radius:6px!important;font-weight:700!important}
 .app-shell{height:auto;min-height:100vh;overflow:visible}.topbar{height:60px;padding:0 11px}.brand-mark{height:34px;width:34px}.brand strong{font-size:14px}.brand span{font-size:9px}.top-actions{gap:2px}.tool-button{padding:7px}.primary-button{padding:8px 10px;font-size:10px}.subbar{height:auto;min-height:43px;padding:7px 10px;align-items:flex-start;gap:8px;flex-direction:column}.sub-actions{width:100%;overflow-x:auto}.sub-button{white-space:nowrap;font-size:9px;padding:6px 7px}.workspace-layout{display:flex;flex-direction:column;min-height:650px;position:relative}.left-panel,.right-panel{display:none}.left-panel.mobile-visible,.right-panel.mobile-visible{display:block;position:absolute;top:0;bottom:0;width:min(290px,85vw);z-index:10;box-shadow:0 10px 30px #0f172a22}.left-panel.mobile-visible{left:0}.right-panel.mobile-visible{right:0}.canvas-area{min-height:570px;flex:1}.canvas-topline{padding:0 10px}.canvas-title{font-size:10px}.canvas-subtitle{font-size:8px;margin-left:5px}.canvas-tools{gap:5px}.canvas-status{display:none}.canvas-tools button{font-size:9px;padding:6px}.console-panel{height:125px}.app-footer{height:auto;min-height:28px;padding:7px 10px;gap:8px;font-size:7px}.app-footer>span:nth-child(2){display:none}.mobile-nav{display:flex;position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;z-index:20;justify-content:space-around;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}.mobile-nav button{border:0;background:transparent;color:#8795a8;font-size:9px;display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px}.mobile-nav button.active{background:#edf4ff;color:#2868c8}.empty-state{top:43%}.empty-state h2{font-size:15px}.empty-state p{font-size:10px}.connect-banner{font-size:9px}.code-preview{height:130px}}
@@ -470,6 +470,35 @@ button{cursor:pointer}
   .top-actions .examples-dropdown { right: 10px; }
 }
 
+
+
+/* Export menu and compact toolbar arrangement */
+.export-menu-wrap{position:relative}
+.export-trigger.active,.export-trigger:hover{background:#ffffff18}
+.export-dismiss{position:fixed;inset:0;z-index:1004;background:transparent;border:0;padding:0}
+.export-dropdown{position:absolute;top:calc(100% + 9px);right:0;width:224px;padding:6px;background:#fff;border:1px solid #dce5ef;border-radius:11px;box-shadow:0 16px 38px #0f172a2b;z-index:1006}
+.export-dropdown button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border:0;border-radius:7px;background:transparent;color:#33445b}
+.export-dropdown button:hover{background:#eff5ff}
+.export-dropdown button>svg{color:#3976dc;flex-shrink:0}
+.export-dropdown button span{display:grid;gap:2px}
+.export-dropdown button strong{font-size:11px}
+.export-dropdown button small{font-size:9px;color:#8795a8}
+.dark-theme .export-dropdown{background:#1b2a40;border-color:#35465e}
+.dark-theme .export-dropdown button{color:#e5edf8}
+.dark-theme .export-dropdown button:hover{background:#263b58}
+.dark-theme .export-dropdown button small{color:#9aabc2}
+.canvas-tools .canvas-connect-button.active{background:#dbeafe;color:#1d4ed8}
+.dark-theme .canvas-tools .canvas-connect-button.active{background:#294b78;color:#d6e7ff}
+@media(max-width:760px){
+  .top-actions .export-menu-wrap{width:100%}
+  .top-actions .export-trigger{width:100%;justify-content:flex-start}
+  .export-dropdown{position:fixed;top:64px;right:10px;width:min(260px,calc(100vw - 20px))}
+  .canvas-tools{gap:4px}
+  .canvas-tools button{white-space:nowrap}
+  .canvas-tools .canvas-connect-button{font-size:8px;padding:6px 7px}
+  .canvas-tools .canvas-fit-button{display:none}
+  .mobile-preview-button{display:flex}
+}
 
 /* Responsive workspace panel folding and dark canvas refinements */
 .panel-heading-actions{display:flex;align-items:center;gap:7px}

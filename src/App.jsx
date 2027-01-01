@@ -74,6 +74,7 @@ function AppContent() {
   const [showCode, setShowCode] = useState(false)
   const [consoleMinimized, setConsoleMinimized] = useState(false)
   const [showExampleLibrary, setShowExampleLibrary] = useState(false)
+  const [showExportMenu, setShowExportMenu] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [darkTheme, setDarkTheme] = useState(() => {
     try { return localStorage.getItem('jb-flowcode-theme') === 'dark' } catch { return false }
@@ -475,29 +476,26 @@ function AppContent() {
               </div>
             </>}
           </div>
-          <button className="tool-button" onClick={exportProject} title="Export project JSON"><Upload size={16}/> <span>Export</span></button>
+          <div className="export-menu-wrap">
+            <button className={`tool-button export-trigger ${showExportMenu ? 'active' : ''}`} onClick={() => setShowExportMenu(value => !value)} aria-expanded={showExportMenu} title="Export project or image">
+              <Upload size={16}/> <span>Export as</span><ChevronDown size={13}/>
+            </button>
+            {showExportMenu && <>
+              <button className="export-dismiss" aria-label="Close export menu" onClick={() => setShowExportMenu(false)} />
+              <div className="export-dropdown">
+                <button onClick={() => { setShowExportMenu(false); exportProject() }}><Download size={15}/><span><strong>Export project</strong><small>Download project as JSON</small></span></button>
+                <button onClick={() => { setShowExportMenu(false); exportImage() }}><Image size={15}/><span><strong>Export as PNG</strong><small>Save flowchart as an image</small></span></button>
+              </div>
+            </>}
+          </div>
           <button className="tool-button" onClick={() => fileInput.current?.click()} title="Import project JSON"><Download size={16}/> <span>Import</span></button>
           <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={importProject}/>
+          <button className="tool-button danger-text" onClick={clearWorkspace} title="Clear workspace"><Trash2 size={16}/> <span>Clear</span></button>
           <button className="tool-button theme-toggle" onClick={() => setDarkTheme(value => !value)} title={`Switch to ${darkTheme ? 'light' : 'dark'} theme`} aria-label={`Switch to ${darkTheme ? 'light' : 'dark'} theme`}>
             {darkTheme ? <Sun size={16}/> : <Moon size={16}/>} <span>{darkTheme ? 'Light theme' : 'Dark theme'}</span>
           </button>
-          <button className="primary-button" onClick={runPreview}><Play size={16} fill="currentColor"/> Preview</button>
         </div>
       </header>
-
-      <div className="subbar">
-        <div className="breadcrumb"><span>My workspace</span><span className="crumb-sep">/</span><strong>Untitled flowchart</strong><span className="saved-dot"/> </div>
-        <div className="sub-actions">
-          <button className={`sub-button ${connectMode ? 'active' : ''}`} onClick={() => { setConnectMode(v => !v); setConnectSource(null) }}>
-            <Link2 size={15}/> {connectMode ? 'Cancel connection' : 'Connect blocks'}
-          </button>
-          <button className="sub-button" onClick={exportImage}><Image size={15}/> Export PNG</button>
-          <button className="sub-button" onClick={() => {
-            requestAnimationFrame(() => fitView({ padding: 0.25, duration: 250, minZoom: 0.1, maxZoom: 1.5 }))
-          }}><MousePointer2 size={15}/> Fit view</button>
-          <button className="sub-button danger-text" onClick={clearWorkspace}><Trash2 size={15}/> Clear</button>
-        </div>
-      </div>
 
       {connectMode && <div className="connect-banner"><Link2 size={16}/> {connectSource ? 'Now click the destination block.' : 'Click the source block first, then click the destination block.'} <button onClick={() => {setConnectMode(false);setConnectSource(null)}}><X size={14}/></button></div>}
 
@@ -533,7 +531,13 @@ function AppContent() {
         <section className="canvas-area" ref={reactFlowWrapper}>
           <div className="canvas-topline">
             <div><span className="canvas-title">Flowchart workspace</span><span className="canvas-subtitle">{nodes.length} blocks · {edges.length} connections</span></div>
-            <div className="canvas-tools"><span className="canvas-status"><span/> Ready</span><button onClick={() => setShowCode(v => !v)}><Code2 size={15}/>{showCode ? 'Hide code' : 'Code preview'}</button><button className="mobile-preview-button" onClick={runPreview}><Play size={14} fill="currentColor"/> Preview</button></div>
+            <div className="canvas-tools">
+              <span className="canvas-status"><span/> Ready</span>
+              <button className="canvas-fit-button" onClick={() => requestAnimationFrame(() => fitView({ padding: 0.25, duration: 250, minZoom: 0.1, maxZoom: 1.5 }))}><MousePointer2 size={14}/> Fit view</button>
+              <button onClick={() => setShowCode(v => !v)}><Code2 size={15}/>{showCode ? 'Hide code' : 'Code preview'}</button>
+              <button className={`canvas-connect-button ${connectMode ? 'active' : ''}`} onClick={() => { setConnectMode(v => !v); setConnectSource(null) }}><Link2 size={14}/>{connectMode ? 'Cancel connection' : 'Connect blocks'}</button>
+              <button className="mobile-preview-button" onClick={runPreview}><Play size={14} fill="currentColor"/> Preview</button>
+            </div>
           </div>
           <div className="flow-canvas" onDrop={onDrop} onDragOver={onDragOver}>
             <ReactFlow
@@ -667,7 +671,7 @@ function AppContent() {
           {Object.keys(runtimeVariables).length > 0 && <div className="runtime-vars"><strong>Variables</strong>{Object.entries(runtimeVariables).map(([key, value]) => <span key={key}>{key} = {JSON.stringify(value)}</span>)}</div>}
         </div>}
       </section>
-      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.4 · VISUAL EDITOR</span></footer>
+      <footer className="app-footer"><span>© 2026 JB Softbox · JB FlowCode</span><span>Think visually. Build logically. Learn Python.</span><span className="stage-label">VERSION 3.5 · VISUAL EDITOR</span></footer>
 
       <nav className="mobile-nav">
         <button className={mobilePanel === 'blocks' ? 'active' : ''} onClick={() => setMobilePanel('blocks')}><Plus size={17}/> Blocks</button>
